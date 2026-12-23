@@ -11,14 +11,14 @@ from runtime import preferences
 from runtime.conversationrun import run_conversation
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.openai import OpenAIRealtime
-from runtime.realtime.runner import ConversationRunner, SESSION_FAILED_MESSAGE, SessionTap
+from runtime.realtime.runner import SESSION_FAILED_MESSAGE, ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeBackend, RealtimeEvent
 from tests.realtime.scene import Scene
 from tests.realtime.test_runner_conversation import FakeMicrophone, reply_audio
 from tests.realtime.test_runner_started import WrapperService
 from tests.support.openai_session import _opened
+from tests.support.realtime_fakes import FakeBackend
 
 
 @pytest.fixture(autouse=True)

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from runtime.realtime.bargein import BargeIn
-from runtime.realtime.fake import FakeAudioOut, FakeBackend
 from runtime.stopflag import StopFlag
+from tests.support.realtime_fakes import FakeAudioOut, FakeBackend
 
 
 def make() -> tuple[BargeIn, FakeBackend, FakeAudioOut, StopFlag]:

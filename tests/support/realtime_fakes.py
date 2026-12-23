@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from .schema import RealtimeEvent, SessionSetup
+from runtime.realtime.schema import RealtimeEvent, SessionSetup
 
 
 class FakeBackend:

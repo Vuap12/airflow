@@ -9,13 +9,13 @@ import numpy as np
 
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from runtime.result import DONE, Result
 from runtime.stopflag import StopFlag
 from tests.realtime.scene import Scene
 from tests.realtime.test_runner_conversation import silence, tool_call
+from tests.support.realtime_fakes import FakeBackend
 
 
 class QueueMicrophone:

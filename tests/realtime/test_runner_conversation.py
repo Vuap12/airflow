@@ -8,12 +8,12 @@ import numpy as np
 from runtime.audio import MicrophoneUnavailable
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.resample import pcm16, samples_of_pcm16
-from runtime.realtime.runner import ConversationRunner, Reason, SessionTap, SESSION_FAILED_MESSAGE
+from runtime.realtime.runner import SESSION_FAILED_MESSAGE, ConversationRunner, Reason, SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from runtime.stopflag import StopFlag
 from tests.realtime.scene import Scene
+from tests.support.realtime_fakes import FakeBackend
 
 MICROPHONE_RATE = 16000
 CHUNK_SAMPLES = 1600

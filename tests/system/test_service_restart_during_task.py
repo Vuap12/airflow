@@ -8,13 +8,13 @@ from dataclasses import replace
 import pytest
 
 from runtime.realtime.agent import LiveAgent
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.task import DelegatedTask, TaskOutcome, TaskState
 from runtime.service import Service
 from runtime.stopflag import StopFlag
 from tests.realtime.scene import Scene
 from tests.realtime.test_runner_conversation import tool_call
+from tests.support.realtime_fakes import FakeBackend
 from tests.system.test_service_conversation_restart import Microphone
 
 WAIT_IN_SECONDS = 2.0

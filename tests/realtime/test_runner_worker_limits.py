@@ -6,15 +6,15 @@ from dataclasses import replace
 
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeEvent
+from runtime.realtime.worker import MAXIMUM_PENDING_JOBS
 from runtime.result import DONE, Result
 from runtime.stopflag import StopFlag
-from runtime.realtime.worker import MAXIMUM_PENDING_JOBS
 from tests.realtime.scene import Scene
 from tests.realtime.test_runner_conversation import tool_call
 from tests.realtime.test_runner_worker import QueueMicrophone, wait_until
+from tests.support.realtime_fakes import FakeBackend
 
 
 class SlowExecutor:

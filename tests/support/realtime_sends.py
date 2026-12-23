@@ -4,8 +4,8 @@ import threading
 import time
 from collections.abc import Callable, Sequence
 
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.schema import RealtimeEvent
+from tests.support.realtime_fakes import FakeBackend
 
 
 class ControlledBackend(FakeBackend):

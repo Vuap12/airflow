@@ -8,10 +8,10 @@ import numpy as np
 from runtime.realtime import tools
 from runtime.realtime.build import OpenMicrophone
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.resample import pcm16
 from runtime.realtime.runner import SESSION_FAILED_MESSAGE, Reason, SessionState, SessionTap
 from runtime.realtime.schema import RealtimeEvent
+from tests.support.realtime_fakes import FakeBackend
 
 REPLY_AUDIO = pcm16(np.full(2400, 0.2, dtype=np.float32))
 CHUNK = np.zeros(1280, dtype=np.float32)

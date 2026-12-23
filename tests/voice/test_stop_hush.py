@@ -8,8 +8,8 @@ import pytest
 
 from runtime import announcing, preferences
 from runtime.announcing import Replies, hush_at_stop
-from runtime.realtime.fake import FakeAudioOut
 from runtime.speak import Announcer, Speech, SpeechChoice
+from tests.support.realtime_fakes import FakeAudioOut
 
 
 class FakeSpeaker:

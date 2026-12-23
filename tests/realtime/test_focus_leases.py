@@ -14,7 +14,6 @@ from runtime.realtime.agent import LiveAgent, LiveDeps
 from runtime.realtime.batches import BatchGuards, LineBatch
 from runtime.realtime.build import _run
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeAudioOut, FakeBackend
 from runtime.realtime.perception import LiveObservation
 from runtime.realtime.schema import RealtimeEvent
 from runtime.result import Result
@@ -31,6 +30,7 @@ from tests.support.focus_batch import (
     snapshot,
 )
 from tests.support.focus_fakes import MUSIC, NOTES, Hands
+from tests.support.realtime_fakes import FakeAudioOut, FakeBackend
 
 
 class Parts:

@@ -6,7 +6,6 @@ from dataclasses import replace
 
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from runtime.recall import access
@@ -14,6 +13,7 @@ from runtime.stopflag import StopFlag
 from tests.realtime.scene import Scene
 from tests.realtime.test_runner_conversation import FakeMicrophone, tool_call
 from tests.realtime.test_runner_worker import QueueMicrophone, silence, wait_until
+from tests.support.realtime_fakes import FakeBackend
 
 
 class OrderedBackend(FakeBackend):

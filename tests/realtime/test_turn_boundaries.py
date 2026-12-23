@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from tests.realtime.scene import Scene
 from tests.realtime.test_agent import tool_call
+from tests.support.realtime_fakes import FakeBackend
 
 
 class TurnBackend(FakeBackend):

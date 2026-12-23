@@ -7,7 +7,6 @@ import pytest
 from runtime.actions import Action
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.resolver import Found
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeEvent
@@ -15,6 +14,7 @@ from runtime.result import Result
 from runtime.snapshot import Snapshot
 from tests.realtime.scene import FakeTaskRunner, Scene, screen
 from tests.realtime.test_runner_conversation import FakeMicrophone, MovingClock
+from tests.support.realtime_fakes import FakeBackend
 
 
 class FakeObservation:
