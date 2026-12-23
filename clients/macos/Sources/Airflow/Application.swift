@@ -13,6 +13,7 @@ import SwiftUI
     private let popover = NSPopover()
     private let dismissal = PopoverDismissal()
     private var session: CoreSession?
+    private var updater: Updater?
     private var shouldStart = false
     private var skipped = false
     private var opening = false
@@ -50,6 +51,7 @@ import SwiftUI
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        prepareUpdates()
         configureMenu()
         guide.showTour = { [weak self] in self?.showSetup() }
         guide.showSettings = { [weak self] in
@@ -85,6 +87,12 @@ import SwiftUI
         progress()
     }
 
+    private func prepareUpdates() {
+        updater = Updater(info: Bundle.main.infoDictionary) { [weak self] in await self?.session?.quit() }
+        guide.updates = updater
+        guide.isUpdatingItself = updater?.isAutomatic ?? false
+    }
+
     private static var accessibilityPane: AccessibilityPane {
         let system = ProcessInfo.processInfo.operatingSystemVersion
 
@@ -111,7 +119,8 @@ import SwiftUI
         controller.sizingOptions = [.preferredContentSize]
         popover.contentViewController = controller
         windows.applyActivation = { [weak self] policy in _ = self?.app.setActivationPolicy(policy) }
-        MainMenu.install(in: app, target: self, about: #selector(showAbout), quit: #selector(quitFromMenu),
+        MainMenu.install(in: app, target: self, about: #selector(showAbout),
+                         updates: updater == nil ? nil : #selector(checkForUpdates), quit: #selector(quitFromMenu),
                          quitTitle: guide.strings.text(.quit))
     }
 
@@ -123,6 +132,10 @@ import SwiftUI
     @objc private func showAbout() {
         guide.page = .about
         guide.showSettings?()
+    }
+
+    @objc private func checkForUpdates() {
+        updater?.check()
     }
 
     @objc private func quitFromMenu() {

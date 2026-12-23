@@ -41,6 +41,8 @@ import Observation
     package var grantScreenRecording: (() -> Void)?
     package var loginItem: (any LoginItem)?
     package var launchAtLogin = false
+    public var updates: (any AppUpdates)?
+    package var isUpdatingItself = false
     package var canPractice: Bool { !status.isReady || status.state == .stopped }
     package var nativeGranted: Bool { microphone && accessibility && inputMonitoring }
     /// Whether requests run at once or wait for approval.
@@ -236,6 +238,12 @@ import Observation
             return
         }
         launchAtLogin = loginItem?.isEnabled ?? enabled
+    }
+
+    /// Let Airflow look for newer versions by itself, or only when it is asked.
+    public func setUpdatesItself(_ isOn: Bool) {
+        updates?.isAutomatic = isOn
+        isUpdatingItself = updates?.isAutomatic ?? false
     }
 
     /// Send a queued choice once when the core accepts commands.

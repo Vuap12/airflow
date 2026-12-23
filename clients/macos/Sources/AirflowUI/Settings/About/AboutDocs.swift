@@ -14,7 +14,9 @@ struct AboutDocs {
     static func read(from resources: URL = Design.resources) -> AboutDocs {
         let documents = [
             document("notice", Phrase("Notice", "Aviso"), resources.appending(path: "NOTICE")),
-            document("license", Phrase("License", "Licencia"), resources.appending(path: "LICENSE"))
+            document("license", Phrase("License", "Licencia"), resources.appending(path: "LICENSE")),
+            document("sparkle", Phrase("Sparkle, which installs updates", "Sparkle, que instala las actualizaciones"),
+                     resources.appending(path: "Sparkle-LICENSE"))
         ]
 
         return AboutDocs(documents: documents.compactMap { $0 })

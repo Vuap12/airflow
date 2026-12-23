@@ -12,8 +12,14 @@ let package = Package(
         .library(name: "AirflowSetup", targets: ["AirflowSetup"]),
         .library(name: "AirflowUI", targets: ["AirflowUI"]),
     ],
+    dependencies: [.package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.1")],
     targets: [
-        .executableTarget(name: "Airflow", dependencies: ["AirflowCore", "AirflowProtocol", "AirflowUI", "AirflowSetup"]),
+        .executableTarget(
+            name: "Airflow",
+            dependencies: ["AirflowCore", "AirflowProtocol", "AirflowUI", "AirflowSetup",
+                           .product(name: "Sparkle", package: "Sparkle")],
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
+        ),
         .executableTarget(name: "AirflowSnapshots", dependencies: ["AirflowUI", "AirflowCore", "AirflowProtocol", "AirflowSetup"]),
         .target(name: "AirflowSetup"),
         .testTarget(name: "AirflowTests", dependencies: ["Airflow", "AirflowUI"]),

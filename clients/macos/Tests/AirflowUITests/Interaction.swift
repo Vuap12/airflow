@@ -84,3 +84,22 @@ private final class FakeLogin: LoginItem {
     guide.setLaunchAtLogin(false)
     #expect(login.enabled && guide.launchAtLogin)
 }
+
+private final class FakeUpdates: AppUpdates {
+    var isAutomatic = true
+    func check() {}
+}
+
+@Test @MainActor func theUpdatesSwitchKeepsWhatTheUpdaterAnswers() {
+    let guide = Guide(setup: Setup(source: .development, root: URL(filePath: "/tmp")), strings: Strings(language: "en"))
+    guide.setUpdatesItself(true)
+    #expect(!guide.isUpdatingItself)
+
+    let updates = FakeUpdates()
+    guide.updates = updates
+    guide.setUpdatesItself(true)
+    #expect(guide.isUpdatingItself)
+
+    guide.setUpdatesItself(false)
+    #expect(!updates.isAutomatic && !guide.isUpdatingItself)
+}

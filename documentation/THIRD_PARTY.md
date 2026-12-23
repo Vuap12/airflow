@@ -75,6 +75,12 @@ when looking is enabled, a screenshot. See [PRIVACY.md](PRIVACY.md) for details.
   1.1: `site/public/fonts/recursive-mono.woff2`, notice at `site/public/fonts/Recursive-OFL.txt`.
   <https://github.com/arrowtype/recursive>
 
+## Libraries in the macOS client
+
+- Sparkle 2.11.1, MIT, with its external notices: `Contents/Frameworks/Sparkle.framework` in the
+  app, notice at `clients/macos/Resources/Sparkle-LICENSE`. It installs updates. The parts for
+  sandboxed apps and the headers are left out. <https://github.com/sparkle-project/Sparkle>
+
 ## Assets in the macOS client
 
 - Provider logos, from LobeHub icons, MIT, © 2023 LobeHub:

@@ -3,15 +3,15 @@ import Foundation
 import AirflowUI
 
 enum MainMenu {
-    @MainActor static func install(in application: NSApplication, target: AnyObject, about: Selector, quit: Selector,
-                                   quitTitle: String) {
+    @MainActor static func install(in application: NSApplication, target: AnyObject, about: Selector, updates: Selector?,
+                                   quit: Selector, quitTitle: String) {
         let strings = Strings(language: Locale.preferredLanguages.first ?? "en")
         let main = NSMenu()
 
         let applicationItem = NSMenuItem()
         main.addItem(applicationItem)
         applicationItem.submenu = applicationMenu(
-            target: target, about: about, quit: quit, quitTitle: quitTitle, strings: strings)
+            target: target, about: about, updates: updates, quit: quit, quitTitle: quitTitle, strings: strings)
 
         let edit = NSMenuItem()
         edit.submenu = editingMenu(strings: strings)
@@ -27,7 +27,7 @@ enum MainMenu {
     }
 
     private static func applicationMenu(
-        target: AnyObject, about: Selector, quit: Selector, quitTitle: String, strings: Strings
+        target: AnyObject, about: Selector, updates: Selector?, quit: Selector, quitTitle: String, strings: Strings
     ) -> NSMenu {
         let menu = NSMenu(title: "Airflow")
         let aboutItem = item(strings.menu(.about), about)
@@ -35,6 +35,11 @@ enum MainMenu {
         let quitItem = item(quitTitle, quit, key: "q")
         quitItem.target = target
         menu.addItem(aboutItem)
+        if let updates {
+            let updatesItem = item(strings.menu(.updates), updates)
+            updatesItem.target = target
+            menu.addItem(updatesItem)
+        }
         menu.addItem(.separator())
         menu.addItem(item(strings.menu(.hide), #selector(NSApplication.hide(_:)), key: "h"))
         menu.addItem(.separator())

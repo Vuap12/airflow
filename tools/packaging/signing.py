@@ -11,6 +11,8 @@ IDENTITY_FILE = ROOT / ".secrets" / "airflow-signing-identity"
 APP_BUNDLE = str(ROOT / "clients" / "macos" / "build" / "Airflow.app")
 ENTITLEMENTS = str(ROOT / "tools" / "packaging" / "app.entitlements")
 CODESIGN = "/usr/bin/codesign"
+UPDATER = f"{APP_BUNDLE}/Contents/Frameworks/Sparkle.framework"
+UPDATER_PARTS = (f"{UPDATER}/Versions/B/Autoupdate", f"{UPDATER}/Versions/B/Updater.app", UPDATER)
 
 
 def signing_identity(environment: Mapping[str, str], setting: Path = IDENTITY_FILE) -> str | None:
@@ -51,10 +53,20 @@ def app_signing_command(identity: str | None) -> list[str]:
             "--entitlements", ENTITLEMENTS, "--sign", identity, APP_BUNDLE]
 
 
+def updater_signing_commands(identity: str | None) -> list[list[str]]:
+    """Sign what the updater is made of, from the inside out; a local build signed it already."""
+    if not identity:
+        return []
+
+    return [[CODESIGN, "--force", "--options", "runtime", "--timestamp", "--sign", identity, part]
+            for part in UPDATER_PARTS]
+
+
 def main() -> None:
     """Sign the standalone Swift app after its resources are in place."""
     identity = signing_identity(os.environ)
-    subprocess.run(app_signing_command(identity), check=True)
+    for command in [*updater_signing_commands(identity), app_signing_command(identity)]:
+        subprocess.run(command, check=True)
     subprocess.run(verifying_command(), check=True)
 
 

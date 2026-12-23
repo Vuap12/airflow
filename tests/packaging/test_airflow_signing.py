@@ -29,7 +29,7 @@ def test_local_identity_signs_both_outputs_without_a_notary_profile(tmp_path: Pa
     target = build_dmg.DmgTarget(str(tmp_path / "settings.py"), str(tmp_path / "Airflow.dmg"))
     commands = build_dmg.command_plan(target, FINGERPRINT, None)
     signatures = [command for command in commands if "--sign" in command]
-    assert [command[-1] for command in signatures] == [build_dmg.APP_BUNDLE, target.dmg]
+    assert [command[-1] for command in signatures] == [*signing.UPDATER_PARTS, build_dmg.APP_BUNDLE, target.dmg]
     assert all(command[command.index("--sign") + 1] == FINGERPRINT for command in signatures)
     assert all("--timestamp" in command for command in signatures)
     assert "runtime" in signatures[0]

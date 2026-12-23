@@ -1,14 +1,15 @@
 import SwiftUI
 
-/// One of the three shortcuts of the About page.
+/// One of the shortcuts of the About page.
 enum AboutAction: CaseIterable {
-    case tour, licenses, mcp
+    case updates, tour, licenses, mcp
 }
 
-/// The mark, the name, the version and the three shortcuts of the About page.
+/// The mark, the name, the version and the shortcuts of the About page.
 struct AboutContent: View {
     let strings: Strings
     let version: String
+    let isUpdatable: Bool
     let act: (AboutAction) -> Void
     @Environment(\.colorScheme) private var scheme
 
@@ -33,7 +34,7 @@ struct AboutContent: View {
 
     private var shortcuts: some View {
         HStack(spacing: Metrics.buttonGap) {
-            ForEach(AboutAction.allCases, id: \.self) { action in
+            ForEach(AboutAction.allCases.filter { $0 != .updates || isUpdatable }, id: \.self) { action in
                 Button(title(action)) { act(action) }.buttonStyle(SoftButton())
             }
         }
@@ -41,6 +42,7 @@ struct AboutContent: View {
 
     private func title(_ action: AboutAction) -> String {
         switch action {
+        case .updates: strings.copy(.updates)
         case .tour: strings.copy(.tour)
         case .licenses: strings(AboutCopy.licenses)
         case .mcp: strings(AboutCopy.mcp)

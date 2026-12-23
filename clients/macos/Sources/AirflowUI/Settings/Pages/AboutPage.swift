@@ -11,8 +11,10 @@ package struct AboutPage: View {
         let version = Self.sample?.version ?? AboutVersion.current
 
         return SettingsScaffold(.about, strings: guide.strings) {
-            AboutContent(strings: guide.strings, version: version) { action in
+            AboutContent(strings: guide.strings, version: version,
+                         isUpdatable: guide.updates != nil) { action in
                 switch action {
+                case .updates: guide.updates?.check()
                 case .tour: guide.showTour?()
                 case .licenses: sheet = .licenses
                 case .mcp: sheet = .mcp

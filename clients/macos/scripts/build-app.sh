@@ -31,7 +31,19 @@ mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 cp -R Resources/Providers Resources/Fonts Resources/Onboarding Resources/AppIcon.icns "$bundle/Contents/Resources/"
 cp ../../data/model_menu.json "$bundle/Contents/Resources/model_menu.json"
 cp ../../NOTICE ../../LICENSE "$bundle/Contents/Resources/"
+cp Resources/Sparkle-LICENSE "$bundle/Contents/Resources/"
 install -m 755 "$bin/Airflow" "$bundle/Contents/MacOS/Airflow"
+# The parts for sandboxed apps are left out, which breaks the framework's own signature, so it is signed again.
+updater="$bundle/Contents/Frameworks/Sparkle.framework"
+rm -rf "$updater"
+mkdir -p "$bundle/Contents/Frameworks"
+cp -R "$bin/Sparkle.framework" "$updater"
+for part in XPCServices Headers PrivateHeaders Modules; do
+    rm -rf "${updater:?}/$part" "${updater:?}/Versions/B/$part"
+done
+for part in "$updater/Versions/B/Autoupdate" "$updater/Versions/B/Updater.app" "$updater"; do
+    "${CODESIGN:-/usr/bin/codesign}" --force --sign - "$part"
+done
 if [ "$development" -eq 0 ]; then
     python3 ../../tools/packaging/stripping.py "$bundle/Contents/MacOS/Airflow" ../..
 fi

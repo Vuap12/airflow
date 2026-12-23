@@ -11,7 +11,10 @@ struct GeneralContent: View {
                 speaking(settings)
             }
             SettingsCard {
-                LoginRow(guide: guide)
+                LoginRow(guide: guide, last: guide.updates == nil)
+                if guide.updates != nil {
+                    UpdatesRow(guide: guide)
+                }
             }
             macPermissions
         }
@@ -48,16 +51,33 @@ struct GeneralContent: View {
 private enum Words {
     static let speak = Phrase("Speak", "Hablar")
     static let macPermissions = Phrase("macOS permissions", "Permisos de macOS")
+    static let updatesItself = Phrase("Look for updates by itself", "Buscar actualizaciones por su cuenta")
+    static let updatesHint = Phrase("Asks GitHub once a day, and tells you before it installs one.",
+                                    "Le pregunta a GitHub una vez por día, y te avisa antes de instalar.")
 }
 
 /// The switch that opens Airflow with the session.
 private struct LoginRow: View {
     let guide: Guide
+    let last: Bool
 
     var body: some View {
-        GeneralRow(guide.strings.copy(.launchAtLogin), last: true) {
+        GeneralRow(guide.strings.copy(.launchAtLogin), last: last) {
             Flip(on: guide.launchAtLogin, label: guide.strings.copy(.launchAtLogin)) {
                 guide.setLaunchAtLogin(!guide.launchAtLogin)
+            }
+        }
+    }
+}
+
+/// The switch that lets Airflow find newer versions of itself.
+private struct UpdatesRow: View {
+    let guide: Guide
+
+    var body: some View {
+        GeneralRow(guide.strings(Words.updatesItself), hint: guide.strings(Words.updatesHint), last: true) {
+            Flip(on: guide.isUpdatingItself, label: guide.strings(Words.updatesItself)) {
+                guide.setUpdatesItself(!guide.isUpdatingItself)
             }
         }
     }
