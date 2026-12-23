@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/links";
 import { WAIT_FOR_BUILDER } from "@/lib/waiting";
 import "@/components/arc/foundation.css";
 import "../sky.css";
@@ -11,10 +12,12 @@ import "../windows.css";
 import "../eggs.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Airflow: drive your computer by voice",
   icons: { icon: "/icon.svg" },
   description: "Airflow drives your Mac by voice. It can start acting before you finish the sentence, microphone audio is transcribed on your Mac, and cloud planning is optional.",
   openGraph: {
+    url: "./",
     title: "Airflow: drive your computer by voice",
     description: "You speak. Your computer does. An open-source voice agent for the Mac that can start before you finish the sentence.",
     images: [{ url: "/share.png", width: 1200, height: 630, alt: "Airflow. You speak. Your computer does. An orange cloud in a blue sky." }],

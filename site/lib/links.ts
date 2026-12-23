@@ -1,5 +1,8 @@
 import type { Lang } from "@/lib/copy";
 
+/** Where the site lives. */
+export const SITE_URL = "https://www.airflow.computer";
+
 /** GitHub repository. */
 export const REPO_URL = "https://github.com/galfrevn/airflow";
 
