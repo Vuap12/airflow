@@ -458,7 +458,13 @@ Earlybird-29M (MIT), Moonshine Streaming Tiny Spanish (MIT), Qwen3.5-2B and Qwen
 (MIT), UI-Venus 1.5 2B (Apache 2.0) and Holo 3.1 0.8B (Apache 2.0). Vendored code is unchanged in `vendor/` with its notices preserved. See
 [THIRD_PARTY.md](THIRD_PARTY.md) and [README.md](../README.md).
 
-Airflow does not include telemetry or analytics. Its own network paths are account connection and
+Airflow does not include telemetry or analytics. The app from a published release asks GitHub for
+the list of versions once a day, and downloads one only when you accept it; no system profile is
+sent. **Settings > General > Look for updates by itself** turns the daily question off. At each start
+that app also asks GitHub for the list of files of its own release, and opens with the ones it has
+when nobody answers. A build made on your Mac does neither.
+
+Airflow's other network paths are account connection and
 key verification when the user chooses them, the explicit cloud planner (including its keyless
 connection warm-up), a model-discovered vendor's model listing, the judge when it asks the
 planner's own model or the one chosen to check, the opt-in live conversation, and fetching missing model files during setup or

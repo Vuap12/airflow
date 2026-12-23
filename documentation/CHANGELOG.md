@@ -7,6 +7,13 @@ All notable changes to Airflow are documented in this file. The format is based 
 
 ## [Unreleased]
 
+### Updates (2026-12-23)
+
+- A copy from a published release finds newer versions, asks, and installs them by itself: no second disk image to
+  download. Each update is checked with our key, and only the parts that changed are fetched.
+- **Settings > General** turns the daily question off, and **About** asks at once.
+- A copy from a published release opens with no connection, with the files it already has.
+
 ### A form that tells below itself that it was sent (2026-12-23)
 
 - What a step wrote in a part of the page that is scrolled out of view is told to the planner with that step. A form

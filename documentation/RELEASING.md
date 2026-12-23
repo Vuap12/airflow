@@ -1,8 +1,27 @@
 # Releasing Airflow
 
+## In short
+
+Once, on the Mac that has the Developer ID certificate:
+
+1. In Keychain Access, export the `Developer ID Application` certificate with its private key as a
+   `.p12`, with a password.
+2. In App Store Connect, Users and Access, Integrations, create a Team Key with the Developer role.
+   Download its `.p8` and copy the Issuer ID.
+3. Run `sh tools/scripts/setup_release.sh`. It checks both with macOS and Apple, makes the key that
+   signs updates, puts the six secrets in GitHub and writes `tools/packaging/update-key.pub`.
+   Commit that file.
+4. Publish the models with `python tools/packaging/publish_models.py --tag models-v1` and commit
+   `data/models.release.json`.
+
+For each version: change `version` in `pyproject.toml`, merge it to `main`, then
+`git tag v0.3.0 && git push origin v0.3.0`. The workflow leaves a draft in GitHub Releases. Install
+its disk image, try it, and publish the draft. Publishing is what sends the update: until then no
+installed copy sees it.
+
 A release is built by the GitHub Actions workflow `.github/workflows/release.yml` in `galfrevn/airflow`.
 It turns a clean checkout into the runtime archive, the core archive, `manifest.json`,
-`SHA256SUMS` and a signed, notarized disk image. The workflow only creates a GitHub draft release;
+`SHA256SUMS`, a signed, notarized disk image and `appcast.xml`, which tells installed copies of it. The workflow only creates a GitHub draft release;
 it never publishes it or marks it latest, and publishing the draft is a manual action by the owner.
 Model packs are published separately by the owner (see [The models](#the-models)), and `preflight`
 blocks the workflow until they are published and listed in `data/models.release.json`.
@@ -35,7 +54,7 @@ input. Before creating a draft, it runs these jobs:
   compilation and shell syntax; the whitespace check runs on pull requests. The reusable workflows
   declare `permissions: contents: read` and receive no secrets.
 - `preflight` depends on `version` and the three checks. It prepares its tools from `uv.lock` with
-  `locked_tools.py` and refuses the whole workflow when one of the five signing secrets below is
+  `locked_tools.py` and refuses the whole workflow when one of the six secrets below is
   missing, or when a required model pack is missing or not published. It receives only presence
   flags for the secrets, not their values, plus a read-only `GH_TOKEN` for the publication check.
 - `engine` prepares its runtime tools from `uv.lock`, restores or builds and caches the unsigned
@@ -44,7 +63,7 @@ input. Before creating a draft, it runs these jobs:
   final `if: always()` step deletes the temporary keychain and any decoded secret files.
 - `app` prepares its disk image tools from `uv.lock`, restores the Swift build cache, builds,
   signs and notarizes the disk image, checks the signature and staple with
-  `xcrun stapler validate`, and uploads the disk image. It receives all five secrets and records
+  `xcrun stapler validate`, and uploads the disk image. It receives all six secrets, signs the image for the updater and records
   the signing identity for `verify`. A final `if: always()` step deletes the temporary keychain
   and any decoded secret files.
 - `verify` prepares its manifest tools from `uv.lock`, downloads the engine and app artifacts,
@@ -69,7 +88,7 @@ Permissions are read-only by default: the workflow sets `permissions: contents: 
 `version`, `preflight`, `engine`, `app` and `verify` jobs and the reusable `python`, `swift` and
 `quality` workflows have read-only contents access. `draft` is the only job with
 `contents: write`. Checkout steps use `persist-credentials: false`. The signing secrets reach only
-`engine` (the certificate and its password) and `app` (all five); `preflight` receives only
+`engine` (the certificate and its password) and `app` (all six); `preflight` receives only
 presence flags, `verify` receives only the identity string recorded by `app`, and `draft` receives
 no signing secrets. `version` and `preflight` use a read-only `GH_TOKEN`; `draft` uses its
 `contents: write` token to create the draft.
@@ -232,6 +251,27 @@ standard library. Quality checks pin ruff 0.17.8 and actionlint v1.7.12.
 
 Local `make dmg` uses `uv run --locked --group release`, which takes `dmgbuild` from `uv.lock`.
 
+## How an installed copy updates itself
+
+The app carries [Sparkle](https://sparkle-project.org). Once a day, or when the person presses
+**Check for updates**, it reads `https://github.com/<owner>/<repo>/releases/latest/download/appcast.xml`,
+which GitHub answers with the newest published release that is not a pre-release. When there is a
+newer version it asks, downloads the disk image, checks it with the key in its own `Info.plist`,
+stops the core, replaces itself and opens again. The new app then reads the `manifest.json` of its
+own release and downloads only what changed: usually the core, about a megabyte. Permissions are
+kept, because the signing team and the bundle identifier are the same.
+
+- `build_dmg.py --feed-url` puts the address and the public key in the app. Without it, as in every
+  local and offline build, the app has no updater.
+- `appcast.py` signs the finished image and refuses to write the list when the private key is not the
+  pair of `update-key.pub`: with the wrong one, every installed copy would refuse the update.
+- A version with a suffix, such as `0.3.0-rc.1`, is drafted as a pre-release and reaches nobody by
+  itself.
+- To take a version back, publish a newer one. Deleting a release only stops copies that have not
+  updated yet, and never delete the release of a version still in use: its app reads its files from it.
+- Changing the update key needs a release signed with the old one first. The private key is in the
+  Keychain of the Mac that made it and in the GitHub secret; keep a copy of it somewhere safe.
+
 ## The models
 
 The project's own models (`selector`, `prefilter`) and the packed speech model (`stt`) are packed
@@ -300,7 +340,7 @@ installation. For a self-contained local image that embeds the payload, see
 ## Signing credentials and secrets
 
 Local builds read signing settings from the checkout or the environment; the release workflow on
-`galfrevn/airflow` reads five repository secrets. None of them is committed: `.secrets/` and `*.p12`,
+`galfrevn/airflow` reads six repository secrets. None of them is committed: `.secrets/` and `*.p12`,
 `*.p8`, `*.key` and `*.pem` are gitignored.
 
 Locally, `.secrets/airflow-signing-identity` holds only the 40-character fingerprint of one
@@ -346,7 +386,7 @@ step in both `engine` and `app` runs even when the job fails: it resolves
 `security delete-keychain "$keychain" || true` when it exists, and removes the keychain file,
 `$RUNNER_TEMP/certificate.p12` and `$RUNNER_TEMP/notary.p8`.
 
-Five secrets are required; `preflight` blocks the workflow when any is absent.
+Six secrets are required; `preflight` blocks the workflow when any is absent.
 
 - **`MACOS_CERTIFICATE_P12_BASE64`**. In Keychain Access, export the `Developer ID Application`
   certificate *with its private key* as a `.p12` with a password, then
@@ -354,6 +394,8 @@ Five secrets are required; `preflight` blocks the workflow when any is absent.
   `$RUNNER_TEMP/certificate.p12` (removed on exit), imports it into the temporary keychain, and
   sets `AIRFLOW_SIGN_IDENTITY` and `AIRFLOW_KEYCHAIN` as described above.
 - **`MACOS_CERTIFICATE_PASSWORD`**. The password chosen for that `.p12` export.
+- **`SPARKLE_PRIVATE_KEY`**. The Ed25519 key that signs updates, made by `setup_release.sh` and kept in
+  the login Keychain under the account `airflow`. Its public half is `tools/packaging/update-key.pub`.
 - **`NOTARY_KEY_ID`**. App Store Connect, Users and Access, Integrations, App Store Connect API:
   the ten-character Key ID of an API key with the Developer role.
 - **`NOTARY_ISSUER_ID`**. The Issuer ID shown on the same page.
@@ -361,7 +403,7 @@ Five secrets are required; `preflight` blocks the workflow when any is absent.
   `base64 -i AuthKey_XXXXXXXXXX.p8 | pbcopy`. The signing action decodes it to
   `$RUNNER_TEMP/notary.p8` (removed on exit), stores the `airflow-release` profile in the
   temporary keychain, and sets `AIRFLOW_NOTARY_PROFILE=airflow-release`. The `engine` job
-  receives only the two certificate secrets; the `app` job receives all five.
+  receives only the two certificate secrets; the `app` job receives all six.
 
 ## Where the files go
 
