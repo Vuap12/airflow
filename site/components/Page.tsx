@@ -1,96 +1,79 @@
-import { Bench } from "@/components/Bench";
-import { Corner } from "@/components/Corner";
-import { DemoVideo, type ClipName } from "@/components/DemoVideo";
+import { Builder } from "@/components/Builder";
 import { Ink } from "@/components/Ink";
-import { Lockup } from "@/components/Lockup";
+import { Mascot } from "@/components/eggs/Mascot";
+import { Moon } from "@/components/eggs/Moon";
+import { Tree } from "@/components/eggs/Tree";
+import { Download } from "@/components/Download";
+import { Focus } from "@/components/Focus";
+import { Foot } from "@/components/Foot";
+import { Cloud } from "@/components/Cloud";
+import { Nav } from "@/components/Nav";
+import { Painted } from "@/components/Painted";
 import { Prompt } from "@/components/Prompt";
-import { Works } from "@/components/Works";
+import { Screen } from "@/components/Screen";
+import { Show } from "@/components/show/Show";
 import { COPY, type Lang } from "@/lib/copy";
-import { OFFLINE_DEMO_URL, REPO_URL } from "@/lib/links";
-
-const CLIPS: ClipName[] = ["hold", "act", "stop"];
+import { WORDS } from "@/lib/words";
 
 export function Page({ lang }: { lang: Lang }) {
-  const copy = COPY[lang];
+  const words = WORDS[lang];
   return (
     <div className="sheet">
       <Ink />
-      <div className="sky" data-part="clouds" aria-hidden="true" />
-      <Corner copy={copy} lang={lang} />
-      <main className="page">
-        <header className="hero">
-          <h1 className="hero-mark" data-part="logo">
-            <Lockup />
+      <Builder done={words.build.done} />
+      <header className="hero">
+        <div className="sky" aria-hidden="true">
+          <span className="stars-far" />
+          <Painted name="drift-b" className="drift-far" />
+          <Painted name="drift-a" className="drift-near" />
+          <Painted name="tower" className="tower" />
+        </div>
+        <Moon label={words.eggs.moon} />
+        <Nav words={words.nav} lang={lang} route="home" />
+        <div className="pitch">
+          <h1 data-part="lead">
+            <span className="line" data-build="type" data-label={words.build.title}>{words.headline[0]}</span>
+            <br />
+            <span className="line" data-build="type" data-label={words.build.title}>{words.headline[1]}</span>
           </h1>
-          <p className="lead" data-part="lead">
-            {copy.lead.map((part, index) =>
-              typeof part === "string" ? part : <strong className="stamp" key={index}>{part[0]}</strong>,
-            )}
-          </p>
-          <p className="second">
-            {copy.second.map((say, index) => (
-              <span key={say}>
-                <code>“{say}”</code>
-                {index < copy.second.length - 1 ? ", " : ""}
-              </span>
-            ))}
-            {copy.secondTail}
-          </p>
-          <div className="actions" data-part="download">
-            <a className="download" href={OFFLINE_DEMO_URL}>
-              {copy.download} <span aria-hidden="true">↓</span>
-            </a>
-            {copy.soon.map((name) => (
-              <span key={name} className="redacted" style={{ width: `${name.length + 1}ch` }} title={name} aria-hidden="true" />
-            ))}
-            <a className="plain" href={REPO_URL}>
-              {copy.github} <span aria-hidden="true">↗</span>
-            </a>
+          <p className="summary" data-build="place" data-label={words.build.text}>{words.summary}</p>
+          <div data-build="place" data-label={words.build.button}><Download words={words.download} /></div>
+        </div>
+        <div className="stage-front">
+          <div data-build="drag" data-label={words.build.window}><Screen script={words.script} panel={words.panel} /></div>
+          <div className="mascot" data-build="drag" data-label={words.build.cloud}><Mascot label={words.eggs.cloud} /></div>
+        </div>
+        <Painted name="bank" className="bank" />
+      </header>
+
+      <main>
+        <section className="talk" data-part="talk" aria-labelledby="talk-title">
+          <div className="talk-sky" data-part="clouds" aria-hidden="true">
+            <Cloud className="drift drift-left" />
+            <Cloud className="drift drift-right" />
           </div>
+          <h2 id="talk-title"><span className="line" data-build="type" data-label={words.build.title}>{words.talk.title}</span></h2>
+          <p className="talk-body">{words.talk.body}</p>
+          <div data-build="place" data-label={words.build.key}><Prompt copy={COPY[lang]} lang={lang} /></div>
           <div className="notes" data-part="notes" />
-          <div className="prompt-row">
-            <Prompt copy={copy} lang={lang} />
-            <a className="plain dim" href="#clips">
-              {copy.clipsLink} <span aria-hidden="true">↓</span>
-            </a>
-          </div>
-          <p className="requires">{copy.requires}</p>
-        </header>
-
-        <section className="band" id="benchmarks" data-part="benchmarks" aria-labelledby="benchmarks-title">
-          <div className="rail">
-            <h2 id="benchmarks-title">{copy.bench.title}</h2>
-            <p>{copy.bench.about}</p>
-          </div>
-          <Bench copy={copy} />
         </section>
 
-        <section className="band" id="how" data-part="how" aria-labelledby="how-title">
-          <div className="rail">
-            <h2 id="how-title">{copy.works.title}</h2>
-            <p>{copy.works.about}</p>
-          </div>
-          <Works copy={copy} lang={lang} />
+        <section className="how" data-part="how">
+          <Painted name="bank" className="bank bank-above" />
+          <Tree label={words.eggs.tree} />
+          <Show words={words} lang={lang} />
+          <Painted name="bank" className="bank" />
         </section>
 
-        <section className="band" id="clips" data-part="clips" aria-labelledby="clips-title">
-          <div className="rail">
-            <h2 id="clips-title">{copy.clips.title}</h2>
-            <p>{copy.clips.about}</p>
-          </div>
-          <div className="clips">
-            {CLIPS.map((name, index) => (
-              <DemoVideo key={name} name={name} index={index} copy={copy} lang={lang} />
-            ))}
-          </div>
+        <section className="get" data-part="focus" aria-labelledby="focus-title">
+          <Focus words={words.focus} build={words.build} lang={lang} />
+          <div data-build="place" data-label={words.build.button}><Download words={words.download} /></div>
         </section>
       </main>
-      <footer className="foot" data-part="footer">
-        <Lockup small />
-        <p>
-          ©2026 Airflow · {copy.foot} · <a href={REPO_URL}>{copy.github}</a>
-        </p>
-      </footer>
+
+      <div className="foot" data-part="footer">
+        <Foot words={words.foot} lang={lang} route="home" />
+      </div>
     </div>
   );
 }

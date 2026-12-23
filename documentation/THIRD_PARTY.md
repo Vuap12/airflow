@@ -67,19 +67,32 @@ when looking is enabled, a screenshot. See [PRIVACY.md](PRIVACY.md) for details.
   1.1: `clients/macos/Resources/Fonts/Figtree-Variable.ttf`, notice at
   `clients/macos/Resources/Fonts/Figtree-OFL.txt`, and
   `media/onboarding/assets/fonts/Figtree-Variable.ttf`, notice at
-  `media/onboarding/assets/fonts/Figtree-OFL.txt`. <https://github.com/erikdkennedy/figtree>
-- Anton, Copyright 2020 The Anton Project Authors, under the SIL Open Font License 1.1:
-  `site/public/fonts/anton.woff2`, notice at `site/public/fonts/Anton-OFL.txt`.
-  <https://github.com/googlefonts/AntonFont.git>
-- Recursive Mono, Copyright 2019 The Recursive Project Authors, under the SIL Open Font License
-  1.1: `site/public/fonts/recursive-mono.woff2`, notice at `site/public/fonts/Recursive-OFL.txt`.
-  <https://github.com/arrowtype/recursive>
+  `media/onboarding/assets/fonts/Figtree-OFL.txt`, and `site/public/fonts/figtree.ttf`, notice at
+  `site/public/fonts/Figtree-OFL.txt`. <https://github.com/erikdkennedy/figtree>
+- EB Garamond (subset), Copyright 2017 The EB Garamond Project Authors, under the SIL Open Font
+  License 1.1: `site/public/fonts/eb-garamond.woff2`, notice at
+  `site/public/fonts/EBGaramond-OFL.txt`. <https://github.com/octaviopardo/EBGaramond12>
 
 ## Libraries in the macOS client
 
 - Sparkle 2.11.1, MIT, with its external notices: `Contents/Frameworks/Sparkle.framework` in the
   app, notice at `clients/macos/Resources/Sparkle-LICENSE`. It installs updates. The parts for
   sandboxed apps and the headers are left out. <https://github.com/sparkle-project/Sparkle>
+
+## Interface components of the site
+
+- Arc UI, MIT, © 2026 Elia Kuratli: `site/components/arc/`, notice at `site/components/arc/LICENSE.md`.
+  <https://uiarc.dev>
+- Arc Pro `data-flow`, under the [Arc Pro license](https://uiarc.dev/license) and **not**
+  under the Apache 2.0 license of this project: `site/components/arc/data-flow/`. It may be
+  used as part of this site, not redistributed on its own.
+
+## Logos on the site
+
+- The Apple and Linux marks in `site/lib/marks.ts` come from Simple Icons, CC0 1.0. They name the
+  systems that Airflow runs on and remain trademarks of their owners.
+  <https://github.com/simple-icons/simple-icons>
+- The model logos in `site/public/models/` are the provider logos listed below, made smaller.
 
 ## Assets in the macOS client
 

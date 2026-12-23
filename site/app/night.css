@@ -1,0 +1,31 @@
+/* what "dark mode" said to the page turns on: the same sky, by moonlight */
+:root[data-theme="dark"] {
+  --sky-high: #060a20; --sky-low: #202f70; --sky-deep: #121b48;
+  --mist: #0c1432; --mist-ink: #f1f4ff; --mist-ink-2: #a9b5de; --orange-ink: var(--ink-accent-dark);
+  --app-ink: #fff; --app-muted: rgb(222 230 255 / 0.74); --app-shade: 190 205 255; --app-paper: 34 41 78; --app-success: #6ddb95; --app-failure: #ff8a7a; --app-hairline: rgb(200 214 255 / 0.2);
+  --surface: #1a2350; --surface-raised: #1a2350; --surface-muted: #141c42; --border: rgb(190 205 255 / 0.16); --border-subtle: rgb(190 205 255 / 0.12); --border-strong: rgb(190 205 255 / 0.3);
+  --foreground: #f1f4ff; --text-secondary: #c9d2f2; --text-muted: #a9b5de;
+  color-scheme: dark;
+}
+[data-theme="dark"] .by-day { display: none; }
+[data-theme="dark"] .by-night { display: block; }
+[data-theme="dark"] .stars-far {
+  position: absolute; inset: 0 0 35%; display: block; opacity: 0.9; mask-image: linear-gradient(#000 40%, transparent);
+  background-image: radial-gradient(1.2px 1.2px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 28% 64%, #dfe7ff, transparent), radial-gradient(1.6px 1.6px at 44% 12%, #fff, transparent), radial-gradient(1px 1px at 58% 46%, #cfdcff, transparent), radial-gradient(1.3px 1.3px at 73% 78%, #fff, transparent), radial-gradient(1px 1px at 86% 34%, #dfe7ff, transparent), radial-gradient(0.8px 0.8px at 95% 88%, #fff, transparent), radial-gradient(0.9px 0.9px at 6% 90%, #cfdcff, transparent);
+  background-size: 340px 260px;
+}
+[data-theme="dark"] .moon { position: absolute; z-index: 3; right: 15%; top: 122px; display: block; padding: 0; border: 0; cursor: pointer; width: clamp(54px, 6.4vw, 96px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 62% 30%, #d9d3c6 0 9%, transparent 10%), radial-gradient(circle at 34% 56%, #dcd6ca 0 13%, transparent 14%), radial-gradient(circle at 66% 70%, #dad4c8 0 7%, transparent 8%), radial-gradient(circle at 38% 34%, #fffdf6, #efe8da 60%, #c9c3bd); box-shadow: 0 0 60px 12px rgb(214 224 255 / 0.34), 0 0 190px 70px rgb(120 146 255 / 0.24); }
+[data-theme="dark"] .tree { filter: brightness(0.56) saturate(0.72) hue-rotate(14deg) contrast(1.05); }
+[data-theme="dark"] .device { background: linear-gradient(#39447c, #232c5a); box-shadow: 0 0 0 1px rgb(190 205 255 / 0.18), 0 34px 90px rgb(2 5 20 / 0.6); }
+[data-theme="dark"] .desktop { --app-ink: #fff; --app-muted: rgb(222 230 255 / 0.74); --app-shade: 190 205 255; --app-paper: 34 41 78; --app-success: #6ddb95; background: url("/sky/night/drift-c.webp") 104% 96% / 58% no-repeat, url("/sky/night/drift-b.webp") -14% 88% / 44% no-repeat, linear-gradient(#0a1238, #1f3079 74%, #4152a4); }
+[data-theme="dark"] :is(.window, .note) { background: #1c2450; color: #eef2ff; }
+[data-theme="dark"] .toolbar { background: #252e61; color: #cfd8fb; box-shadow: inset 0 -1px rgb(190 205 255 / 0.1); }
+[data-theme="dark"] .address { background: rgb(190 205 255 / 0.12); }
+[data-theme="dark"] .weather { background: linear-gradient(#26336f, #4a5ba6); }
+[data-theme="dark"] :is(.panel, .bubble) { border-color: rgb(200 214 255 / 0.18); }
+[data-theme="dark"] .panel { --control-track: rgb(190 205 255 / 0.24); --control-track-hover: rgb(190 205 255 / 0.32); }
+[data-theme="dark"] .start { box-shadow: 0 8px 30px rgb(2 5 20 / 0.5); }
+[data-theme="dark"] .get .start { background: #fff; color: #101a3a; }
+[data-theme="dark"] .get .soon { background: rgb(190 205 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(190 205 255 / 0.2); }
+[data-theme="dark"] .sheet-of-paper { --paper: #141d45; --hair: rgb(190 205 255 / 0.13); --fill: #ff8f45; --text-2: #a9b5de; color: #f1f4ff; box-shadow: 0 0 0 1px var(--hair), 0 18px 60px rgb(2 5 20 / 0.5); }
+[data-theme="dark"] .clip { background: linear-gradient(#39447c, #232c5a); }

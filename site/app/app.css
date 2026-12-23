@@ -1,0 +1,56 @@
+/* the app itself, from clients/macos/Sources/AirflowUI: --pt is one point of its design */
+:root {
+  --app-ink: #1c1b1a; --app-muted: #5f5a54; --app-shade: 30 25 20; --app-paper: 255 255 255; --app-accent: #e8742a;
+  --app-success: #1f6b3a; --app-failure: #a3341b; --app-hairline: rgb(30 25 20 / 0.16);
+}
+.glyph { flex: none; width: calc(18 * var(--pt)); height: calc(18 * var(--pt)); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.bubble { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: calc(10 * var(--pt)); min-height: calc(44 * var(--pt)); max-width: 100%; padding: calc(6 * var(--pt)) calc(19 * var(--pt)) calc(6 * var(--pt)) calc(15 * var(--pt)); border: 1px solid rgb(var(--app-paper) / 0.95); border-radius: calc(22 * var(--pt)); background: rgb(var(--app-paper) / 0.93); backdrop-filter: blur(24px) saturate(1.6); color: var(--app-ink); font-size: calc(14 * var(--pt)); line-height: 1.35; text-align: left; box-shadow: 0 0 0 0.5px rgb(var(--app-shade) / 0.12), 0 calc(10 * var(--pt)) calc(30 * var(--pt)) rgb(30 25 20 / 0.16); }
+.bubble-cloud { flex: none; width: calc(22 * var(--pt)); height: auto; }
+.bubble-count { color: var(--app-muted); font-size: calc(12.5 * var(--pt)); white-space: nowrap; }
+.bubble[data-state="rest"] { color: var(--app-muted); }
+.bubble[data-state="acting"] .glyph { color: var(--app-muted); }
+.bubble[data-state="done"] .glyph { color: var(--app-success); }
+.bubble:is([data-state="failure"], [data-state="stopped"]) .glyph { color: var(--app-failure); }
+.bubble[data-state="listening"] { justify-content: center; min-width: min(100%, calc(380 * var(--pt))); font-weight: 500; text-align: center; }
+.aura { position: absolute; z-index: -1; left: 19%; top: -80%; width: 62%; height: 260%; border-radius: 50%; filter: blur(calc(9 * var(--pt))); background: radial-gradient(closest-side, color-mix(in srgb, var(--cloud-b) 62%, transparent), color-mix(in srgb, var(--cloud-c) 40%, transparent) 52%, rgb(196 181 253 / 0.22) 78%, transparent); animation: aura 2.8s ease-in-out infinite; }
+.spoken { display: inline-block; white-space: pre; animation: spoken 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes spoken { from { opacity: 0; transform: translateY(calc(10 * var(--pt))); filter: blur(3px); } }
+@keyframes aura {
+  0%, 100% { transform: scaleX(0.22); opacity: 0.45; }
+  12% { transform: scaleX(0.95); opacity: 0.9; }
+  24% { transform: scaleX(0.5); opacity: 0.7; }
+  40% { transform: scaleX(1.4); opacity: 1; }
+  52% { transform: scaleX(0.8); opacity: 0.85; }
+  66% { transform: scaleX(1.55); opacity: 1; }
+  80% { transform: scaleX(0.6); opacity: 0.75; }
+}
+
+.panel { --link-accent: var(--app-ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(10 * var(--pt)); width: calc(340 * var(--pt)); max-width: 100%; padding: calc(17 * var(--pt)) calc(19 * var(--pt)) calc(13 * var(--pt)); border: 1px solid rgb(var(--app-paper) / 0.92); border-radius: calc(20 * var(--pt)); background: rgb(var(--app-paper) / 0.93); backdrop-filter: blur(30px) saturate(1.7); color: var(--app-ink); font-size: calc(13.5 * var(--pt)); line-height: 1.35; text-align: left; box-shadow: 0 0 0 0.5px rgb(var(--app-shade) / 0.1), 0 calc(24 * var(--pt)) calc(60 * var(--pt)) rgb(30 25 20 / 0.2); }
+.panel-header { display: flex; align-items: center; gap: calc(10 * var(--pt)); }
+.panel-header > div { flex: 1; min-width: 0; }
+.panel-header strong { display: block; font-size: calc(15 * var(--pt)); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.panel-header > div span { color: var(--app-muted); font-size: calc(12.5 * var(--pt)); }
+.panel-cloud { flex: none; width: calc(28 * var(--pt)); height: auto; }
+.panel-card { display: grid; gap: calc(7 * var(--pt)); padding: calc(11 * var(--pt)) calc(13 * var(--pt)); border-radius: calc(13 * var(--pt)); background: rgb(var(--app-shade) / 0.055); }
+.panel .panel-quote { font-size: calc(14 * var(--pt)); font-weight: 500; }
+.panel .panel-caption { color: var(--app-muted); font-size: calc(12.5 * var(--pt)); line-height: 1.4; }
+.panel .panel-step { display: flex; align-items: center; gap: calc(8 * var(--pt)); min-height: calc(16 * var(--pt)); color: var(--app-muted); font-size: calc(13 * var(--pt)); line-height: 1.25; }
+.panel-step .glyph, .panel-step b { flex: none; width: calc(15 * var(--pt)); height: calc(15 * var(--pt)); }
+.panel-step b { display: grid; place-items: center; border-radius: 50%; background: rgb(var(--app-shade) / 0.1); font-size: calc(10.5 * var(--pt)); font-weight: 600; line-height: 1; }
+.panel .panel-step[data-step="done"] { color: var(--app-success); }
+.panel .panel-step[data-step="current"] { color: var(--app-ink); font-weight: 600; }
+.panel-step[data-step="current"] b { background: var(--app-accent); color: #fff; }
+.panel .panel-watch { display: flex; align-items: center; gap: calc(8 * var(--pt)); color: var(--app-muted); font-size: calc(12.5 * var(--pt)); }
+.leaving p { display: flex; align-items: center; justify-content: space-between; min-height: calc(26 * var(--pt)); }
+.leaving b { display: inline-flex; align-items: center; gap: calc(6 * var(--pt)); color: var(--app-success); font-weight: 600; animation: spoken 0.4s both; }
+.leaving [data-leaves="true"] b { color: var(--app-accent); }
+.leaving .glyph { width: calc(15 * var(--pt)); height: calc(15 * var(--pt)); }
+.progress { height: calc(6 * var(--pt)); overflow: hidden; border-radius: calc(3 * var(--pt)); background: rgb(var(--app-shade) / 0.1); }
+.progress i { display: block; height: 100%; border-radius: inherit; background: var(--app-accent); transition: width 0.4s linear; }
+.panel-watch .glyph { width: calc(15 * var(--pt)); height: calc(15 * var(--pt)); }
+.panel-actions { display: flex; align-items: center; gap: calc(10 * var(--pt)); transition: opacity 0.2s; }
+.panel-actions[data-off="true"] { opacity: 0.35; }
+.panel-stop { display: grid; place-items: center; height: calc(36 * var(--pt)); padding: 0 calc(16 * var(--pt)); border-radius: calc(11 * var(--pt)); background: var(--app-ink); color: rgb(var(--app-paper)); font-weight: 600; }
+.panel-row { display: flex; align-items: center; justify-content: space-between; gap: calc(12 * var(--pt)); min-height: calc(32 * var(--pt)); }
+.panel-footer { display: flex; justify-content: space-between; margin-top: calc(2 * var(--pt)); padding: calc(14 * var(--pt)) calc(2 * var(--pt)) calc(6 * var(--pt)); border-top: 1px solid rgb(var(--app-shade) / 0.07); font-size: calc(13 * var(--pt)); }

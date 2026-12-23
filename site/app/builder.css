@@ -1,0 +1,12 @@
+/* what the pointer has not built yet keeps its place and stays out of sight */
+[data-building] [data-build]:not([data-built]) { opacity: 0; }
+[data-building] :is(.pitch h1, .summary, .download, .stage-front) { animation: none; }
+.builder { position: absolute; left: 0; top: 0; z-index: 50; display: flex; align-items: flex-start; pointer-events: none; opacity: 0; transition: opacity 0.35s 0.5s; }
+.builder[data-shown] { opacity: 1; transition: opacity 0.15s; }
+.builder .glyph { width: 34px; height: 34px; margin: -6px 0 0 -9px; fill: var(--orange); stroke: #fff; stroke-width: 1.6; filter: drop-shadow(0 3px 5px rgb(5 30 60 / 0.4)); transition: scale 0.12s; transform-origin: 26% 20%; }
+.builder[data-pressed] .glyph { scale: 0.8; }
+.builder span { margin: 20px 0 0 -8px; padding: 3px 9px 4px; border-radius: 5px 11px 11px; background: var(--orange); color: #1c1b1a; font-size: 12px; font-weight: 650; line-height: 1.3; box-shadow: 0 4px 12px rgb(5 30 60 / 0.28); }
+.builder-ring { position: absolute; z-index: 49; border: 1.5px solid var(--orange); border-radius: 18px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--orange) 16%, transparent); pointer-events: none; opacity: 0; }
+.builder-says { --pt: 1px; position: fixed; z-index: 60; left: 50%; bottom: 26px; translate: -50% 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.builder-says[data-shown="true"] { opacity: 1; }
+@media (max-width: 560px) { .builder span { display: none; } }

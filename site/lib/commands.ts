@@ -1,18 +1,18 @@
 import type { Lang } from "@/lib/copy";
 
 /** What a sentence said to the page can ask of it. Decided by rules, like the app's fast path. */
-export type Part = "benchmarks" | "how" | "clips" | "footer" | "logo" | "lead" | "download" | "notes" | "clouds";
+export type Part = "benchmarks" | "how" | "footer" | "logo" | "lead" | "download" | "notes" | "clouds" | "tree" | "screen" | "talk";
 export type Color = "orange" | "blue" | "green" | "violet" | "pink" | "red" | "yellow" | "teal";
 export type Command =
   | { kind: "color"; color: Color }
   | { kind: "theme"; dark: boolean }
   | { kind: "hide" | "show"; part: Part }
   | { kind: "go"; to: Part | "top" | "bottom" }
-  | { kind: "tab"; group: "bench" | "works"; index: number }
   | { kind: "note"; text: string }
   | { kind: "size"; step: 1 | -1 }
   | { kind: "sound"; on: boolean }
   | { kind: "language"; lang: Lang }
+  | { kind: "fall" }
   | { kind: "cloud" | "undo" | "reset" | "wipe" };
 
 const COLORS: [RegExp, Color][] = [
@@ -23,15 +23,10 @@ const COLORS: [RegExp, Color][] = [
 const PARTS: [RegExp, Part][] = [
   [/bench|numbers|numeros|table|tabla|\bbars\b|barras/, "benchmarks"],
   [/diagram|how it works|como funciona|architecture|arquitectura|cascad/, "how"],
-  [/clip|video/, "clips"], [/footer|\bpie\b/, "footer"], [/\bnotes?\b|\bnotas?\b/, "notes"],
+  [/clip|video/, "benchmarks"], [/footer|\bpie\b/, "footer"], [/\bnotes?\b|\bnotas?\b/, "notes"],
+  [/\btree\b|arbol/, "tree"], [/screen|pantalla/, "screen"],
   [/clouds|nubes/, "clouds"], [/logo|title|titulo|\bname\b|nombre/, "logo"],
   [/download|descarga|button|boton/, "download"], [/paragraph|parrafo|\btext\b|\btexto\b/, "lead"],
-];
-const TABS: [RegExp, "bench" | "works", number][] = [
-  [/\b(speed|velocidad)\b/, "bench", 1], [/\b(cost|costo|price|precio)\b/, "bench", 0], [/\b(size|tamano|peso)\b/, "bench", 2],
-  [/what leaves|que sale|privacy|privacidad/, "works", 1], [/direct actions|acciones directas|safety|seguridad/, "works", 2],
-  [/pipeline|cascade|cascada/, "works", 0],
-  [/when it looks|cuando mira|\bsight\b|\bvision\b/, "works", 3],
 ];
 const REMOVE = /\b(delete|remove|hide|erase|borra\w*|elimina\w*|saca\w*|quita\w*|esconde\w*|oculta\w*)\b/;
 const RESTORE = /\b(show|bring back|restore|mostra\w*|muestra\w*|trae\w*|devolve\w*|volve a poner|pone de nuevo)\b/;
@@ -51,12 +46,11 @@ function one(said: string): Command | null {
   const text = said.replace(/\s+/g, " ").trim();
   if (!text) return null;
   if (/\b(reset|restablec\w*|reinicia\w*|start over|como estaba|volve todo|restore everything)\b/.test(text)) return { kind: "reset" };
+  if (/\b(free ?fall|caida libre)\b/.test(text)) return { kind: "fall" };
   if (/\b(undo|deshace\w*|deshaz|volve atras|vuelve atras|go back|revert\w*)\b/.test(text)) return { kind: "undo" };
   if (REMOVE.test(text) && /\b(everything|it all|the page|todo|la pagina)\b/.test(text)) return { kind: "wipe" };
   const part = PARTS.find(([words]) => words.test(text))?.[1];
   if (REMOVE.test(text) && part) return { kind: "hide", part };
-  const tab = TABS.find(([words]) => words.test(text));
-  if (tab) return { kind: "tab", group: tab[1], index: tab[2] };
   if (GO.test(text) && part) return { kind: "go", to: part };
   if (/\b(top|arriba de todo|al principio|subi|scroll up)\b/.test(text)) return { kind: "go", to: "top" };
   if (/\b(bottom|al final|abajo de todo|baja|scroll down)\b/.test(text)) return { kind: "go", to: "bottom" };

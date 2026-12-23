@@ -1,0 +1,20 @@
+.mascot-body { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+/* the canvas goes on below the cloud, where its rain falls */
+.mascot-body .solid { position: absolute; inset: 0 0 auto; height: 158%; pointer-events: none; }
+
+/* the sky follows the weather of the cloud */
+@property --sky-high { syntax: "<color>"; inherits: true; initial-value: #1873b3; }
+@property --sky-low { syntax: "<color>"; inherits: true; initial-value: #2f9bd6; }
+.hero { transition: --sky-high 1.1s, --sky-low 1.1s; }
+:root:not([data-theme="dark"])[data-weather="rain"] .hero { --sky-high: #46708f; --sky-low: #7fa6bf; }
+:root:not([data-theme="dark"])[data-weather="storm"] .hero { --sky-high: #2c3a5e; --sky-low: #5b6f96; }
+:root:not([data-theme="dark"])[data-weather="sun"] .hero { --sky-high: #0f7fd0; --sky-low: #6cc4ee; }
+[data-weather="storm"] .hero > .sky { animation: lightning 5.5s 0.7s infinite; }
+@keyframes lightning { 0%, 3%, 6%, 100% { filter: none; } 1.5%, 4.5% { filter: brightness(1.55); } }
+.leaf { position: absolute; width: 15px; height: 9px; border-radius: 0 100% 0 100%; pointer-events: none; animation: leaf-falls linear both; }
+@keyframes leaf-falls { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: var(--drift) 340px; rotate: var(--spin); } }
+@keyframes arrive-soft { from { opacity: 0; } }
+.gone { display: grid; justify-items: center; gap: 16px; }
+.gone-cloud { width: 96px; height: auto; animation: leaves-the-page 2.6s cubic-bezier(0.5, 0, 0.8, 0.5) both; }
+.gone p { font: 400 27px/1.1 var(--serif); }
+@keyframes leaves-the-page { 12% { transform: translateY(8px) scale(1.06, 0.94); } 100% { opacity: 0; transform: translate(90px, -330px) scale(0.4) rotate(12deg); } }

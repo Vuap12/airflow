@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { parse } from "@/lib/commands";
 import type { Copy, Lang } from "@/lib/copy";
 import { Rise, Swap } from "@/components/Motion";
-import { hum, play } from "@/lib/sound";
+import { Solid } from "@/components/Solid";
+import { Bubble, type BubbleState } from "@/components/app/Bubble";
+import { chime } from "@/lib/chime";
+import { restore } from "@/lib/sound";
 import { carry, reset } from "@/lib/stage";
 
 type Phase = "idle" | "listening" | "done" | "typing";
@@ -36,11 +39,14 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
   const [heard, setHeard] = useState("");
   const [result, setResult] = useState("");
   const [example, setExample] = useState(0);
+  const [isRefused, setIsRefused] = useState(false);
   const ear = useRef<Ear | null>(null);
   const lastEscape = useRef(0);
   const rest = useRef(0);
 
   const typing = useRef(false);
+
+  useEffect(restore, []);
 
   const settle = useCallback((line: string, next: Phase = "done") => {
     const stay = next === "done" && typing.current;      // someone typing keeps the field: the answer shows beside it
@@ -54,13 +60,14 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
   const run = useCallback((said: string, listening = false) => {
     const started = performance.now();
     const real = parse(said);
+    setIsRefused(!real.length);
     if (!real.length) {
-      play("thud");
+      void chime("lost");
       return settle(text.unknown, listening ? "listening" : "done");
     }
     const lines = real.map((command) => (carry(command, lang, text.note) ? text.done[command.kind] : text.nothing));
     const took = performance.now() - started;
-    play("check");
+    void chime("done");
     settle(`${lines[lines.length - 1]} · ${took < 1 ? took.toFixed(1) : Math.round(took)} ms · ${text.rule}`, listening ? "listening" : "done");
   }, [lang, settle, text]);
 
@@ -76,8 +83,7 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
     setHeard("");
     setResult("");
     setPhase("listening");
-    play("hold");
-    hum(0.25);
+    void chime("listen");
     session.lang = lang === "es" ? "es-AR" : "en-US";
     session.interimResults = true;
     session.continuous = true;
@@ -95,14 +101,12 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
         } else unsaid += `${said} `;
       }
       setHeard(all.trim());
-      hum(Math.min(1, 0.25 + all.trim().split(/\s+/).length * 0.09));
     };
     session.onerror = (event) => {
       if (event.error === "not-allowed" || event.error === "service-not-allowed") settle(text.denied, "typing");
     };
     session.onend = () => {
       ear.current = null;
-      hum(0);
       if (unsaid.trim()) run(unsaid);
       else setPhase((now) => (now !== "listening" ? now : ranAny ? "done" : "idle"));
       if (ranAny) rest.current = window.setTimeout(() => setPhase((now) => (now === "done" ? "idle" : now)), RESULT_MS);
@@ -117,8 +121,9 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
   }, [lang, run, settle, text]);
 
   const release = useCallback(() => {
-    ear.current?.stop();
-    hum(0);
+    if (!ear.current) return;
+    ear.current.stop();
+    void chime("heard");
   }, []);
 
   useEffect(() => {
@@ -128,7 +133,7 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
       const now = performance.now();
       if (now - lastEscape.current < DOUBLE_ESCAPE_MS) {
         release();
-        if (reset()) play("drop");
+        if (reset()) void chime("heard");
         settle(text.back);
       }
       lastEscape.current = now;
@@ -151,6 +156,8 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
   }, [phase]);
 
   const words = heard ? heard.split(/\s+/) : [];
+  const answered: BubbleState = isRefused ? "failure" : "done";
+  const state: BubbleState = phase === "listening" ? "listening" : phase === "idle" || !result ? "rest" : answered;
 
   return (
     <div className="prompt" data-phase={phase}>
@@ -177,10 +184,10 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
         }}
         onBlur={release}
       >
-        ⌥
+        <Solid shape="key" glyph="⌥" isPressed={phase === "listening"} />
       </button>
       <div className="prompt-line" aria-live="polite">
-        <span className="prompt-aura" aria-hidden="true" />
+        <Bubble state={state}>
         {phase === "idle" && (
           <span className="prompt-hint">
             <span className="by-key">{text.hint}</span><span className="by-touch">{text.hintTouch}</span> <Swap className="prompt-example" text={`“${text.examples[example % text.examples.length]}”`} />
@@ -191,10 +198,10 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
             {words.map((word, index) => (
               <span key={index} className="prompt-word">{word} </span>
             ))}
-            {result && <Rise className="prompt-done" key={result} text={`→ ${result}`} />}
+            {result && <Rise className="prompt-done" key={result} text={result} />}
           </span>
         )}
-        {phase === "done" && <Rise className="prompt-done" key={result} text={`→ ${result}`} />}
+        {phase === "done" && <Rise className="prompt-done" key={result} text={result} />}
         {phase === "typing" && (
           <form
             className="prompt-form"
@@ -206,10 +213,10 @@ export function Prompt({ copy, lang }: { copy: Copy; lang: Lang }) {
             }}
           >
             <input name="said" className="prompt-input" autoFocus autoComplete="off" spellCheck={false} placeholder={text.placeholder} aria-label={text.typeLabel} onKeyDown={(event) => event.key === "Escape" && settle("", "idle")} />
-            {result && <Rise className="prompt-done" key={result} text={`→ ${result}`} />}
+            {result && <Rise className="prompt-done" key={result} text={result} />}
           </form>
         )}
-        {phase !== "typing" && <span className="prompt-caret" aria-hidden="true" />}
+        </Bubble>
       </div>
     </div>
   );

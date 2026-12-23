@@ -2,6 +2,8 @@
 
 import type { Color, Command, Part } from "@/lib/commands";
 import type { Lang } from "@/lib/copy";
+import { fall } from "@/lib/fall";
+import { pathOf } from "@/lib/links";
 import { isMuted, setMuted } from "@/lib/sound";
 
 /** Carrying out what was said to the page. Every change returns the way back, so it can be undone. */
@@ -19,7 +21,7 @@ const PAINTS: Record<Color, Paint> = {
   teal: { fill: "#3cc4c4", deep: "#25adad", soft: "#73d9d9", ink: "#0f6f73", inkDark: "#73d9d9", cloud: ["#b8f0e0", "#3cc4c4", "#5b9dff"] },
 };
 const PAINT_VARIABLES = ["--orange", "--orange-deep", "--orange-soft", "--ink-accent-light", "--ink-accent-dark", "--cloud-a", "--cloud-b", "--cloud-c"];
-const EVERY_PART: Part[] = ["logo", "lead", "download", "benchmarks", "how", "clips", "footer"];
+const EVERY_PART: Part[] = ["logo", "lead", "download", "screen", "how", "footer"];
 const SCALES = [0.88, 1, 1.12, 1.26];
 const CLOUD = "M17 42a13 13 0 0 1-2.2-25.8A18 18 0 0 1 49.5 14 14 14 0 0 1 48 42z";
 
@@ -86,13 +88,13 @@ function note(text: string, label: string): Undo {
 }
 
 function cloud(): Undo {
-  const sky = document.querySelector('[data-part="clouds"]');
+  const sky = document.querySelector(".talk-sky");
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   const width = 44 + Math.round(Math.random() * 70);
   svg.setAttribute("viewBox", "0 0 64 44");
   svg.setAttribute("class", "drift");
-  svg.style.cssText = `left:${38 + Math.random() * 54}%;top:${70 + Math.random() * 380}px;width:${width}px;animation-delay:${-Math.random() * 6}s`;
+  svg.style.cssText = `left:${4 + Math.random() * 86}%;top:${4 + Math.random() * 78}%;width:${width}px;animation-delay:${-Math.random() * 6}s`;
   path.setAttribute("d", CLOUD);
   path.setAttribute("fill", "url(#cloud-fill)");
   svg.append(path);
@@ -115,8 +117,24 @@ function go(to: Part | "top" | "bottom"): void {
   else parts(to)[0]?.scrollIntoView({ behavior, block: "start" });
 }
 
+function asksForBenchmarks(command: Command): boolean {
+  const part = command.kind === "go" ? command.to : command.kind === "show" ? command.part : null;
+  return part === "benchmarks" && !parts("benchmarks").length;
+}
+
+function isMissing(command: Command): boolean {
+  if (command.kind === "hide" || command.kind === "show") return !parts(command.part).length;
+  return false;
+}
+
 /** Do one thing that was asked. False when there was nothing to do (nothing to undo, already there). */
 export function carry(command: Command, lang: Lang, noteLabel: string): boolean {
+  if (asksForBenchmarks(command)) {
+    window.location.assign(pathOf("benchmarks", lang));
+    return true;
+  }
+  if (isMissing(command)) return false;
+
   switch (command.kind) {
     case "color": history.push(paint(command.color)); return true;
     case "theme": history.push(theme(command.dark)); return true;
@@ -126,11 +144,8 @@ export function carry(command: Command, lang: Lang, noteLabel: string): boolean 
     case "note": history.push(note(command.text, noteLabel)); return true;
     case "cloud": history.push(cloud()); return true;
     case "size": history.push(scale(command.step)); return true;
+    case "fall": return fall();
     case "go": go(command.to); return true;
-    case "tab":
-      window.dispatchEvent(new CustomEvent("airflow:tab", { detail: { group: command.group, index: command.index } }));
-      go(command.group === "bench" ? "benchmarks" : "how");
-      return true;
     case "sound": {
       const before = isMuted();
       setMuted(!command.on);
