@@ -225,7 +225,8 @@ def test_an_app_opened_twice_in_a_row_is_opened_once_when_the_result_says_how() 
 def test_hidden_payloads_are_not_retained_in_any_cache() -> None:
     payload = "hidden-secret-token-12345"
     historyprivacy.safe_controls_line(f'type #1 "{payload}"')
-    historyprivacy.redact_history([f'open_url "https://example.test/{payload}"', payload])
+    historyprivacy.safe_controls_line(f'open_url "https://example.test/{payload}"')
+    historyprivacy.safe_controls_line(payload)
     historyprivacy.planner_history([f'press #1 "{payload}"'], controls=False)
 
     for name, value in vars(historyprivacy).items():

@@ -52,13 +52,13 @@ def _snapshot() -> Snapshot:
 
 
 def test_safe_to_capture_rejects_no_app() -> None:
-    assert not picturebudget.is_safe_to_capture(Snapshot(app={}))
+    assert picturebudget.capture_context(Snapshot(app={})) is None
 
 
 @pytest.mark.parametrize("binding", [None, Binding("window"), Binding("window", (0,), "page"),
                                      Binding("window", (0,), None, "https://example.org/")])
 def test_browser_requires_a_document_and_url(binding: Binding | None) -> None:
-    assert not picturebudget.is_safe_to_capture(replace(_snapshot(), binding=binding))
+    assert picturebudget.capture_context(replace(_snapshot(), binding=binding)) is None
 
 
 @pytest.mark.parametrize("text", ["Password", "Credit card", "Pago", "Contraseña", "Tarjeta", "Crédito",

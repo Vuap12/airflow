@@ -44,10 +44,3 @@ class Thumbnail:
         """The box in captured image pixels that a box on the thumbnail covers."""
         return (round(box[0] / self.scale), round(box[1] / self.scale),
                 round(box[2] / self.scale), round(box[3] / self.scale))
-
-
-@dataclass(frozen=True)
-class FrameKey:
-    process_id: int
-    window_number: int
-    signature: str

@@ -173,13 +173,6 @@ def search_domain(host: str, configuration: dict | None = None) -> str | None:
     return None if host in active["host_sites"] else domain
 
 
-def is_unsearchable_inner_site(url: str) -> bool:
-    """Whether this known site lives inside a searchable one that cannot search it."""
-    host = _url_host(url)
-
-    return bool(host) and search_domain(host) is None and _domain_match(host, "site_search") is not None
-
-
 def _is_search_root(url: str | None, configuration: dict | None = None) -> bool:
     """Whether this root site has its own search results page."""
     active = config() if configuration is None else configuration

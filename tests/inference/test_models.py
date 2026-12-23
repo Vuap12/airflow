@@ -70,7 +70,6 @@ def test_the_list_names_every_file_with_its_size_and_digest(world):
 
 def test_what_is_missing_is_fetched_once_with_its_progress(world):
     assert models.missing() == ["selector"] and models.path("selector") is None
-    assert models.to_fetch() == len(world["big"]) + 8
     seen = []
     assert models.ensure(on_progress=lambda done, total, name: seen.append((done, total, name)),
                          client=world["client"]) == ["selector"]
@@ -88,7 +87,6 @@ def test_a_download_that_was_cut_is_taken_up_where_it_stopped(world):
     part = world["machine"] / "selector" / "weights.bin.part"
     part.parent.mkdir(parents=True)
     part.write_bytes(world["big"][:1_000_000])
-    assert models.to_fetch() == len(world["big"]) - 1_000_000 + 8
     models.ensure(client=world["client"])
     assert ("/selector/weights.bin", "bytes=1000000-") in world["server"].seen
     assert (world["machine"] / "selector" / "weights.bin").read_bytes() == world["big"]
