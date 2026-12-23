@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import importlib.util
 import tomllib
 from pathlib import Path
-from types import ModuleType
 
 import pytest
 
@@ -17,14 +15,6 @@ def read_project_version() -> str:
         return str(tomllib.load(file)["project"]["version"])
 
 
-def load_build_app() -> ModuleType:
-    path = REPOSITORY / "tools" / "packaging" / "build_app.py"
-    spec = importlib.util.spec_from_file_location("build_app", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -36,7 +26,6 @@ def test_the_repository_version_comes_from_pyproject() -> None:
     assert version.read_version(REPOSITORY) == expected
     assert version.CORE_VERSION == expected
     assert server.CORE_VERSION == expected
-    assert load_build_app().VERSION == expected
 
 
 def test_the_installed_core_reads_its_version_file(tmp_path: Path) -> None:

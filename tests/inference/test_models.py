@@ -6,7 +6,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-import yaml
 
 from runtime import models
 from runtime.lang import ROOT
@@ -180,63 +179,12 @@ def test_a_model_fetched_into_the_older_folder_is_still_used_and_nothing_is_fetc
     assert os.path.isdir(legacy)
 
 
-def test_the_menu_shows_the_fetch_and_then_goes_back(monkeypatch):
-    from desktop.application import controller as C
-    made = [k for k in dir(C) if k.endswith("Controller")]
-    ctl = getattr(C, made[0]).__new__(getattr(C, made[0]))
-    import threading as T
-    ctl._lock = T.RLock()
-    ctl.download = None
-    ctl.state = "idle"
-    ctl.interface_lang = "es"
-    monkeypatch.setattr(ctl, "_text", lambda stem, **f: stem + ":" + ",".join(f"{k}={v}" for k, v in sorted(f.items())), raising=False)
-    ctl.handle_event("download", {"done": 310_000_000, "total": 720_000_000})
-    assert ctl._status_text(False, "idle", "hold", "right_option") == "status_download:done=310,percent=43,total=720"
-    ctl.handle_event("download", {"done": 0, "total": 0})
-    assert ctl.download is None
-    assert ctl._status_text(False, "idle", "hold", "right_option") == "status_idle:"
-
-
-def test_both_interface_languages_have_the_line():
-    strings = yaml.safe_load(open(os.path.join(ROOT, "data", "app.yaml"), encoding="utf-8"))["strings"]
-    for lang in ("en", "es"):
-        line = strings[lang]["status_download"]
-        assert all(f in line for f in ("{percent}", "{done}", "{total}"))
-
-
 def _load(rel):
     import importlib.util
     spec = importlib.util.spec_from_file_location(os.path.basename(rel)[:-3], os.path.join(ROOT, rel))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-
-
-def test_a_light_build_needs_the_list_and_an_address(tmp_path, monkeypatch):
-    b = _load("tools/packaging/build_app.py")
-    monkeypatch.delenv("AIRFLOW_MODELS_URL", raising=False)
-    monkeypatch.delenv("CHE_MODELS_URL", raising=False)
-    (tmp_path / "data").mkdir()
-    assert "models.lock.json" in b.light_problems(str(tmp_path))
-    (tmp_path / "data" / "models.lock.json").write_text(json.dumps({"models": {n: {"files": {}} for n in b.MODELS}}))
-    (tmp_path / "data" / "models.yaml").write_text('base_url: ""\n')
-    assert "no address" in b.light_problems(str(tmp_path))
-    (tmp_path / "data" / "models.yaml").write_text('base_url: "https://example.org/che-models"\n')
-    assert b.light_problems(str(tmp_path)) == ""
-
-
-def test_a_light_build_copies_no_models(tmp_path):
-    b = _load("tools/packaging/build_app.py")
-    root = tmp_path / "root"
-    for name in b.CODE:
-        (root / name).mkdir(parents=True)
-    (root / "data").mkdir()
-    (root / "data" / "models.lock.json").write_text("{}")
-    (root / "models" / "selector").mkdir(parents=True)
-    (root / "models" / "selector" / "w.bin").write_text("w")
-    dest = b.copy_runtime(str(root), str(tmp_path / "rt"), models=False)
-    assert not os.path.exists(os.path.join(dest, "models"))
-    assert os.path.exists(os.path.join(dest, "data", "models.lock.json"))
 
 
 def test_the_packer_writes_the_folder_to_publish_and_its_list(tmp_path):

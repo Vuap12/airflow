@@ -4,7 +4,7 @@
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -1)
 export AIRFLOW_SETUP_URL ?= https://github.com/galfrevn/airflow/releases/download/v$(VERSION)
 
-.PHONY: help setup demo test doctor dry-run app app-plan dev-app bench bench-learn stress clean ci lint swift-test site-check dmg-plan dmg offline-dmg-plan offline-dmg verify-offline-dmg
+.PHONY: help setup demo test doctor dry-run app-plan dev-app bench bench-learn stress clean ci lint swift-test site-check dmg-plan dmg offline-dmg-plan offline-dmg verify-offline-dmg
 
 
 help: ## Show the available targets
@@ -24,9 +24,6 @@ doctor: ## Check the local runtime setup
 
 dry-run: ## Plan one command without acting (needs Accessibility and a brain)
 	.venv/bin/python -m runtime --dry-run --text "open notes"
-
-app: ## Run the menu bar app from source
-	.venv/bin/python -m desktop.application.menubar
 
 app-plan: ## Print the native Swift dev app plan without building or launching
 	python3 tools/checks/dev_launch.py --dry-run

@@ -10,7 +10,6 @@ FORBIDDEN_MODULES = (
     "runtime.host.mac",
     "runtime.server",
     "action.trigger",
-    "desktop.application",
     "desktop.overlay",
     "AppKit",
     "Quartz",
