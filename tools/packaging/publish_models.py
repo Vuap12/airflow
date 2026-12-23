@@ -25,9 +25,14 @@ XZ_THREADS = "-T0"
 ARCHIVE_SUFFIX = ".tar.xz"
 DOWNLOAD_BASE = "https://github.com"
 RELEASE_FILE = os.path.join(ROOT, "data", "models.release.json")
+RELEASE_NOTES = """What Airflow downloads on its first run. It is not an installer.
+
+- `stt`: Parakeet TDT 0.6B v3 by NVIDIA, reduced to 8 bits, under CC BY 4.0. https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
+- `selector`: made from Qwen3-0.6B by Alibaba Cloud, trained further and reduced to 6 bits, under Apache 2.0. https://huggingface.co/Qwen/Qwen3-0.6B
+- `prefilter`: made from multilingual-e5-small by Microsoft, trained further and reduced to 8 bits, under MIT. https://huggingface.co/intfloat/multilingual-e5-small"""
 
 
-def pack_models_into(work: str) -> dict[str, str]:
+def pack_models_into(work: str, root: str = ROOT) -> dict[str, str]:
     """The packed model folders, keyed by name, written under `work`.
 
     The checkout's own `models/` is reached through a link so that packing writes nothing into it,
@@ -35,10 +40,14 @@ def pack_models_into(work: str) -> dict[str, str]:
     """
     from tools.scripts import pack_models
 
+    models, packed = os.path.join(root, "models"), os.path.join(work, "packed")
     os.makedirs(os.path.join(work, "data"))
-    os.symlink(os.path.join(ROOT, "models"), os.path.join(work, "models"))
-    return pack_models.pack(root=work, out=os.path.join(work, "packed"),
-                            stt_source_path=pack_models.stt_source())
+    os.symlink(models, os.path.join(work, "models"))
+    is_speech_ready = pack_models.is_packed(os.path.join(models, pack_models.STT))
+    listed = pack_models.pack(root=work, out=packed,
+                              stt_source_path=None if is_speech_ready else pack_models.stt_source())
+
+    return {name: os.path.join(packed, name) for name in listed["models"]}
 
 
 def write_tar(folder: str, tar_path: str) -> str:
@@ -68,7 +77,7 @@ def compress(tar_path: str, run: Callable[..., subprocess.CompletedProcess] = su
 def archive_model(name: str, folder: str, work: str,
                   run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> str:
     """One `<name>-<sha8>.tar.xz` of a packed model folder, named after its own digest."""
-    compressed = compress(write_tar(folder, os.path.join(work, f"{name}{ARCHIVE_SUFFIX}")), run=run)
+    compressed = compress(write_tar(folder, os.path.join(work, f"{name}.tar")), run=run)
     checksum, _size = digest_and_size(compressed)
     target = os.path.join(work, f"{name}-{checksum[:8]}{ARCHIVE_SUFFIX}")
     os.replace(compressed, target)
@@ -95,8 +104,8 @@ def gh_plan(tag: str, archives: Sequence[str],
     if gh_release_exists(tag, run=run):
         return [[GH, "release", "upload", tag, archive] for archive in archives]
 
-    return [[GH, "release", "create", tag, "--prerelease", "--title", f"Models {tag}",
-             "--notes", "What Airflow downloads on its first run. It is not an installer.", *archives]]
+    return [[GH, "release", "create", tag, "--prerelease", "--title", "Airflow models",
+             "--notes", RELEASE_NOTES, *archives]]
 
 
 def publish(tag: str, archives: Sequence[str], is_dry_run: bool,

@@ -35,6 +35,7 @@ TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json")
 REPORT_FILE = "report.json"
 STT = "stt"
 STT_BITS = 8
+PACKED_FILE = "packed.json"
 
 
 def _pack_prefilter(source: str, destination: str, bits: int) -> None:
@@ -80,6 +81,17 @@ def _copy_model(source: str, destination: str) -> None:
             shutil.copy2(os.path.join(base, name), target)
 
 
+def is_packed(source: str) -> bool:
+    """Whether a model folder already holds reduced weights, which are published as they are."""
+    try:
+        with open(os.path.join(source, CONFIG_FILE), encoding="utf-8") as handle:
+            has_reduced_layers = "quantization" in json.load(handle)
+    except (OSError, ValueError):
+        has_reduced_layers = False
+
+    return has_reduced_layers or os.path.isfile(os.path.join(source, PACKED_FILE))
+
+
 def stt_source(repo: str | None = None) -> str | None:
     """The published speech weights on this machine as a folder: the multilingual model
     data/stt.yaml names. Nothing is fetched here; None when the cache does not have them."""
@@ -105,11 +117,16 @@ def pack(root: str = ROOT, out: str | None = None, stt_source_path: str | None =
         destination = os.path.join(out, name)
         if os.path.isdir(destination):
             shutil.rmtree(destination)
-        if name == "prefilter":
+        if name == "prefilter" and not is_packed(source):
             (pack_prefilter or _pack_prefilter)(source, destination, PREFILTER_BITS)
         else:
             _copy_model(source, destination)
         folders[name] = destination
+    packed_stt = os.path.join(root, "models", STT)
+    if not stt_source_path and is_packed(packed_stt):
+        folders[STT] = os.path.join(out, STT)
+        shutil.rmtree(folders[STT], ignore_errors=True)
+        _copy_model(packed_stt, folders[STT])
     if stt_source_path:
         destination = os.path.join(out, STT)
         if os.path.isdir(destination):

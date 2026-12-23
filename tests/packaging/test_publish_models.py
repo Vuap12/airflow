@@ -1,8 +1,12 @@
 import json
 import os
+from pathlib import Path
 import pathlib
+import shutil
 import subprocess
 import tarfile
+
+import pytest
 
 from tools.packaging import publish_models
 
@@ -194,3 +198,33 @@ def test_the_titles_of_the_published_models_are_the_manifest_titles():
     item = publish_models.model_item("selector", __file__, "https://example.org/selector.tar.xz")
 
     assert item["title"] == {"es": "El selector", "en": "The selector"}
+
+
+def test_the_models_that_are_already_reduced_are_published_as_they_are(tmp_path):
+    files = {"prefilter/config.json": '{"quantization": {"bits": 8}}', "prefilter/model.safetensors": "reduced",
+             "stt/config.json": "{}", "stt/packed.json": '{"bits": 8}', "stt/model.safetensors": "reduced speech"}
+    for name, text in files.items():
+        path = tmp_path / "root" / "models" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    work = tmp_path / "work"
+    work.mkdir()
+
+    folders = publish_models.pack_models_into(str(work), str(tmp_path / "root"))
+
+    assert sorted(folders) == ["prefilter", "stt"]
+    for name, text in files.items():
+        model, file = name.split("/")
+        assert (Path(folders[model]) / file).read_text() == text
+
+
+@pytest.mark.skipif(shutil.which(publish_models.XZ) is None, reason="xz is not installed")
+def test_the_real_compressor_makes_an_archive_that_opens(tmp_path):
+    folder = tmp_path / "selector"
+    folder.mkdir()
+    (folder / "weights.bin").write_bytes(b"weights")
+
+    archive = publish_models.archive_model("selector", str(folder), str(tmp_path))
+
+    with tarfile.open(archive, "r:xz") as tar:
+        assert tar.getnames() == ["weights.bin"]
