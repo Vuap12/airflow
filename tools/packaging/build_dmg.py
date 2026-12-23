@@ -8,7 +8,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -23,8 +23,10 @@ from tools.packaging.notarization import signed_image_commands
 from tools.packaging.release import ROOT, release_version
 from tools.packaging.signing import (
     APP_BUNDLE, CODESIGN, IDENTITY_FILE, app_build_command, app_signing_command, local_signing_command as local_signing_command,
-    signing_identity, verifying_command,
+    signing_identity, updater_signing_commands, verifying_command,
 )
+from tools.packaging.updates import public_key, update_settings
+from tools.packaging.usage_strings import USAGE_STRINGS, USAGE_STRINGS_ES
 
 APP_NAME = "Airflow.app"
 VOLUME_NAME = "Airflow"
@@ -45,19 +47,6 @@ CLOUD_BASE = (17, 29, 48, 42)
 CLOUD_GRADIENT = ((0.0, (255, 201, 143)), (0.55, (255, 138, 61)), (1.0, (245, 143, 176)))
 CLOUD_OVERSAMPLE = 4
 NOTARYTOOL = "/usr/bin/xcrun"
-USAGE_STRINGS = {
-    "NSMicrophoneUsageDescription": "Airflow listens to what you ask it to do. The audio is transcribed on this Mac, and goes to your provider only in a live conversation.",
-    "NSAppleEventsUsageDescription": "Airflow asks your browser to go to the page you name, in the tab that is open.",
-    "NSAccessibilityUsageDescription": "Airflow needs Accessibility to press and type for you on this Mac, only while a command runs.",
-    "NSSpeechRecognitionUsageDescription": "Airflow transcribes your voice on this Mac.",
-}
-# The same questions in Spanish: macOS shows them in the language of the person's system.
-USAGE_STRINGS_ES = {
-    "NSMicrophoneUsageDescription": "Airflow escucha lo que le pedís. El audio se transcribe en esta Mac, y va a tu proveedor solo en una conversación en vivo.",
-    "NSAppleEventsUsageDescription": "Airflow le pide a tu navegador que vaya a la página que nombrás, en la pestaña que está abierta.",
-    "NSAccessibilityUsageDescription": "Airflow necesita Accesibilidad para apretar y escribir por vos en esta Mac, solo mientras corre un pedido.",
-    "NSSpeechRecognitionUsageDescription": "Airflow transcribe tu voz en esta Mac.",
-}
 
 
 @dataclass(frozen=True)
@@ -101,11 +90,12 @@ def image_commands(target: DmgTarget, identity: str | None, profile: str | None,
 
 def command_plan(target: DmgTarget, identity: str | None, notary_profile: str | None) -> list[list[str]]:
     """List the build and signing commands for a dry run."""
-    commands = [app_build_command(), app_signing_command(identity), verifying_command()]
+    commands = [app_build_command(), *updater_signing_commands(identity), app_signing_command(identity),
+                verifying_command()]
     return commands + image_commands(target, identity, notary_profile, os.path.dirname(target.dmg))
 
 
-def write_info_plist(plist_path: str, release: str, setup_url: str) -> None:
+def write_info_plist(plist_path: str, release: str, setup_url: str, updates: Mapping[str, object] | None = None) -> None:
     """Put the release, the manifest address and the usage strings into the bundle's plist."""
     with open(plist_path, "rb") as file:
         info = plistlib.load(file)
@@ -113,6 +103,7 @@ def write_info_plist(plist_path: str, release: str, setup_url: str) -> None:
     info["CFBundleVersion"] = release
     info[SETUP_URL_KEY] = setup_url
     info.update(USAGE_STRINGS)
+    info.update(updates or {})
     info["CFBundleDevelopmentRegion"] = "en"
     info["CFBundleLocalizations"] = ["en", "es"]
     with open(plist_path, "wb") as file:
@@ -257,6 +248,7 @@ def main(argv: Sequence[str] | None = None, *, identity_file: Path = IDENTITY_FI
     parser.add_argument("--release", default=release_version())
     parser.add_argument("--setup-url", default=os.environ.get("AIRFLOW_SETUP_URL"),
                         help="address the app reads manifest.json from (or AIRFLOW_SETUP_URL)")
+    parser.add_argument("--feed-url", help="address of the list of versions the app updates itself from; none without it")
     parser.add_argument("--out", default=os.path.join(ROOT, "dist"))
     parser.add_argument("--dry-run", action="store_true", help="print every command and run none")
     arguments = parser.parse_args(argv)
@@ -265,6 +257,10 @@ def main(argv: Sequence[str] | None = None, *, identity_file: Path = IDENTITY_FI
         print("a setup address is needed: --setup-url or AIRFLOW_SETUP_URL", file=sys.stderr)
         return 1
 
+    key = public_key()
+    if arguments.feed_url and key is None:
+        parser.error("Updates need the public key in tools/packaging/update-key.pub")
+    updates = update_settings(arguments.feed_url, key) if arguments.feed_url and key else {}
     identity = signing_identity(os.environ, identity_file)
     notary_profile = os.environ.get("AIRFLOW_NOTARY_PROFILE")
     if notary_profile and not identity:
@@ -280,8 +276,9 @@ def main(argv: Sequence[str] | None = None, *, identity_file: Path = IDENTITY_FI
     out.mkdir(parents=True, exist_ok=True)
     _run(app_build_command())
     write_info_plist(os.path.join(APP_BUNDLE, "Contents", "Info.plist"),
-                     arguments.release, arguments.setup_url)
-    _run(app_signing_command(identity))
+                     arguments.release, arguments.setup_url, updates)
+    for command in [*updater_signing_commands(identity), app_signing_command(identity)]:
+        _run(command)
     _run(verifying_command())
     background = draw_background(str(out / "background.png"))
     write_dmg_settings(target.settings, APP_BUNDLE, background)

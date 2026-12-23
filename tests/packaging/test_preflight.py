@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.support.update_fakes import KEY
 from tools.packaging import preflight
 
 REPOSITORY = "owner/repo"
@@ -70,7 +71,7 @@ def _problems(root: Path) -> list[str]:
 def test_all_packed_models_are_required_and_published(root: Path) -> None:
     """The packed speech model replaces the public default."""
     assert {model.slug for model in preflight.required_models(str(root))} == set(REQUIRED)
-    assert preflight.main(["--root", str(root)], _environment(), FakeGitHub()) == 0
+    assert preflight.main(["--root", str(root)], _environment(), FakeGitHub(), lambda: KEY) == 0
 
 
 @pytest.mark.parametrize("extra", [None, 1, {}, {"id": []}, {"id": {}}, _model("selector"), _model("unknown")])
@@ -147,7 +148,7 @@ def test_each_asset_must_match_published_metadata(root: Path, change: dict[str, 
     github = FakeGitHub()
     github.assets[-1].update(change)
 
-    assert preflight.main(["--root", str(root)], _environment(), github) == 1
+    assert preflight.main(["--root", str(root)], _environment(), github, lambda: KEY) == 1
 
 
 @pytest.mark.parametrize("change", [{"draft": True}, {"tag_name": "other"}, {"assets": []}, {"assets": None}])
@@ -156,7 +157,7 @@ def test_unpublished_models_block_packaging(root: Path, change: dict[str, object
     github = FakeGitHub()
     github.release.update(change)
 
-    assert preflight.main(["--root", str(root)], _environment(), github) == 1
+    assert preflight.main(["--root", str(root)], _environment(), github, lambda: KEY) == 1
 
 
 def test_private_assets_cannot_be_installed(root: Path) -> None:
@@ -164,7 +165,7 @@ def test_private_assets_cannot_be_installed(root: Path) -> None:
     github = FakeGitHub()
     github.visibility = "private"
 
-    assert preflight.main(["--root", str(root)], _environment(), github) == 1
+    assert preflight.main(["--root", str(root)], _environment(), github, lambda: KEY) == 1
 
 
 def test_a_different_repository_cannot_supply_models(root: Path) -> None:
@@ -176,7 +177,7 @@ def test_a_different_repository_cannot_supply_models(root: Path) -> None:
     github.assets[0]["browser_download_url"] = url
     _write_release(root, list(models))
 
-    assert preflight.main(["--root", str(root)], _environment(), github) == 1
+    assert preflight.main(["--root", str(root)], _environment(), github, lambda: KEY) == 1
 
 
 def test_unreachable_release_requires_refresh(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -184,7 +185,7 @@ def test_unreachable_release_requires_refresh(root: Path, capsys: pytest.Capture
     def unavailable(endpoint: str) -> object:
         raise OSError(endpoint)
 
-    assert preflight.main(["--root", str(root)], _environment(), unavailable) == 1
+    assert preflight.main(["--root", str(root)], _environment(), unavailable, lambda: KEY) == 1
     assert "publish_models.py" in capsys.readouterr().err
 
 

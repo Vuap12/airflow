@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.entitlement_fakes import ENTITLEMENTS_XML
+from tests.support.update_fakes import write_feed
 from tools.packaging import archives, verification
 
 RELEASE = "0.2.0"
@@ -47,9 +48,8 @@ def _tamper(root: Path, change: Callable[[dict[str, object]], None]) -> None:
     (root / verification.MANIFEST).write_text(json.dumps(document))
 
 
-def _write_checksums(root: Path, names: tuple[str, ...] = (verification.MANIFEST, RUNTIME, CORE, DMG)) -> None:
-    lines = [f"{_digest(root / name)}  {name}" for name in names]
-    (root / verification.CHECKSUMS).write_text("\n".join(lines) + "\n")
+def _write_checksums(root: Path, names: tuple[str, ...] = (verification.MANIFEST, verification.FEED_NAME, RUNTIME, CORE, DMG)) -> None:
+    (root / verification.CHECKSUMS).write_text("".join(f"{_digest(root / name)}  {name}\n" for name in names))
 
 
 @pytest.fixture
@@ -62,6 +62,7 @@ def folder(tmp_path: Path) -> Path:
     (tmp_path / CORE).write_bytes(b"core")
     (tmp_path / DMG).write_bytes(b"dmg")
     (tmp_path / verification.MANIFEST).write_text(json.dumps(_manifest(tmp_path)))
+    write_feed(tmp_path, DMG, RELEASE)
     _write_checksums(tmp_path)
 
     return tmp_path
@@ -287,8 +288,7 @@ def test_a_release_that_requires_signing_without_an_identity_is_refused(folder: 
 def test_a_manual_unsigned_build_validates_the_local_assets_without_signing(folder: Path) -> None:
     runner = FakeRunner()
 
-    code = verification.main(["--folder", str(folder), "--release", RELEASE],
-                             runner=runner, environment={})
+    code = verification.main(["--folder", str(folder), "--release", RELEASE], runner=runner, environment={})
 
     assert code == 0 and runner.commands == []
 

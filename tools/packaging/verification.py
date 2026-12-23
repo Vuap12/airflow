@@ -8,16 +8,19 @@ import sys
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 if not __package__:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from tools.packaging import entitlement_checks
+from tools.packaging.appcast import feed_problems
 from tools.packaging.integrity import (CHECKSUMS as CHECKSUMS, MANIFEST as MANIFEST, ReleaseAssets,
                                        asset_problems, checksum_problems, manifest_problems,
                                        named_assets, read_manifest)
 from tools.packaging.release import release_version
 from tools.packaging.runtime_archive import RuntimeBinary, extract_runtime_machos
+from tools.packaging.updates import FEED_NAME
 
 APP_NAME = "Airflow.app"
 CODESIGN = "/usr/bin/codesign"
@@ -36,6 +39,7 @@ def release_problems(folder: str, release: str) -> list[str]:
     assets = named_assets(folder, release)
     problems = manifest_problems(assets, release, read_manifest(folder))
     problems.extend(checksum_problems(assets))
+    problems.extend(feed_problems(Path(folder) / FEED_NAME, Path(assets.dmg), release))
 
     return problems
 

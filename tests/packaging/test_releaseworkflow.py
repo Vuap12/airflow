@@ -280,3 +280,15 @@ def test_compiled_modules_are_restored_only_at_the_same_workspace(workflow: str,
     for prefix in cache["restore-keys"].splitlines():
         assert "${{ github.workspace }}" in prefix
         assert cache["key"].startswith(prefix)
+
+
+def test_the_image_is_signed_for_the_updater_after_it_is_notarized_and_the_list_is_published() -> None:
+    jobs = _jobs()
+    names = [step.get("name") for step in jobs["app"]["steps"]]
+    signing = jobs["app"]["steps"][names.index("Sign the disk image for the updater")]
+
+    assert names.index("Build, sign and notarize the disk image") < names.index("Sign the disk image for the updater")
+    assert "SPARKLE_PRIVATE_KEY" not in signing["run"]
+    assert "dist/appcast.xml" in jobs["draft"]["steps"][-1]["run"]
+    holders = [name for name, job in jobs.items() if "secrets.SPARKLE_PRIVATE_KEY }}" in str(job)]
+    assert holders == ["app"]

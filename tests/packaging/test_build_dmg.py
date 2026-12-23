@@ -33,7 +33,7 @@ def test_with_the_two_variables_the_plan_signs_and_notarizes(tmp_path):
     target = build_dmg.DmgTarget(str(tmp_path / "s.py"), str(tmp_path / "Airflow.dmg"))
     plan = build_dmg.command_plan(target, "Developer ID Application: Example (TEAM)", "airflow-notary")
 
-    signing = next(command for command in plan if command[0] == build_dmg.CODESIGN)
+    signing = next(command for command in plan if command[0] == build_dmg.CODESIGN and command[-1] == build_dmg.APP_BUNDLE)
     assert "--options" in signing and "runtime" in signing
     assert "--entitlements" in signing
     assert signing[signing.index("--entitlements") + 1].endswith("app.entitlements")

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 from tools.packaging.archives import digest_and_size
+from tools.packaging.updates import FEED_NAME
 
 MANIFEST = "manifest.json"
 CHECKSUMS = "SHA256SUMS"
@@ -193,7 +194,7 @@ def checksum_problems(assets: ReleaseAssets) -> list[str]:
     listed = read_checksums(os.path.join(assets.folder, CHECKSUMS))
     if listed is None:
         return [f"{CHECKSUMS} is missing, malformed or cannot be read"]
-    required = {MANIFEST: "manifest", os.path.basename(assets.dmg): "disk image",
+    required = {MANIFEST: "manifest", FEED_NAME: "list of versions", os.path.basename(assets.dmg): "disk image",
                 os.path.basename(assets.runtime): "runtime archive", os.path.basename(assets.core): "core archive"}
     problems: list[str] = []
     for name in sorted(set(required) | set(listed)):

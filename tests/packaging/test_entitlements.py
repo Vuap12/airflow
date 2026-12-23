@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests.support.update_fakes import write_feed
 from tools.packaging import archives, entitlement_checks, verification
 
 RELEASE = "0.2.0"
@@ -46,7 +47,8 @@ def _write_release(folder: Path, runtime_files: dict[str, bytes]) -> Path:
 
     manifest = {"version": 1, "release": RELEASE, "items": [item("runtime", RUNTIME), item("core", CORE)]}
     (folder / verification.MANIFEST).write_text(json.dumps(manifest))
-    names = (verification.MANIFEST, RUNTIME, CORE, DMG)
+    write_feed(folder, DMG, RELEASE)
+    names = (verification.MANIFEST, verification.FEED_NAME, RUNTIME, CORE, DMG)
     lines = [f"{_digest(folder / name)}  {name}" for name in names]
     (folder / verification.CHECKSUMS).write_text("\n".join(lines) + "\n")
 

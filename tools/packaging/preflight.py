@@ -5,7 +5,7 @@ import json
 import os
 import re
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import TypeGuard
 
 if not __package__:
@@ -15,6 +15,7 @@ from tools.packaging.build_manifest import Model, catalogue
 from tools.packaging.publication import GitHub, REPOSITORY_PATTERN, github_metadata, publication_problems
 from tools.packaging.publish_models import ARCHIVE_SUFFIX, DOWNLOAD_BASE
 from tools.packaging.release import ROOT
+from tools.packaging.updates import PUBLIC_KEY_FILE, public_key
 
 RELEASE_FILE = os.path.join("data", "models.release.json")
 PUBLISH_COMMAND = "python tools/packaging/publish_models.py --tag"
@@ -27,6 +28,7 @@ SIGNING_SECRETS = (
     "NOTARY_KEY_P8_BASE64",
     "NOTARY_KEY_ID",
     "NOTARY_ISSUER_ID",
+    "SPARKLE_PRIVATE_KEY",
 )
 
 
@@ -137,7 +139,7 @@ def refresh_instruction(document: Mapping[str, object] | None) -> str:
 
 
 def main(argv: Sequence[str] | None = None, environment: Mapping[str, str] = os.environ,
-         github: GitHub = github_metadata) -> int:
+         github: GitHub = github_metadata, key_reader: Callable[[], str | None] = public_key) -> int:
     """Block packaging unless signing is configured and every model is available."""
     parser = argparse.ArgumentParser(prog="python tools/packaging/preflight.py",
                                      description="Check a release is signed for and its models are published.")
@@ -150,7 +152,8 @@ def main(argv: Sequence[str] | None = None, environment: Mapping[str, str] = os.
     if not model_errors and document is not None:
         model_errors = publication_problems(document, environment.get("GITHUB_REPOSITORY", ""), github)
 
-    problems = secret_problems + model_errors
+    key_problems = [] if key_reader() else [f"{PUBLIC_KEY_FILE.name} is missing or is not an update key"]
+    problems = secret_problems + key_problems + model_errors
 
     if not problems:
         print("preflight  the release is signed for and its models are published")
@@ -160,7 +163,7 @@ def main(argv: Sequence[str] | None = None, environment: Mapping[str, str] = os.
         print(f"::error::{problem}", file=sys.stderr)
 
     if secret_problems:
-        print("set all five release secrets (documentation/RELEASING.md)", file=sys.stderr)
+        print("set all six release secrets (documentation/RELEASING.md)", file=sys.stderr)
     if model_errors:
         print(refresh_instruction(document), file=sys.stderr)
     return 1

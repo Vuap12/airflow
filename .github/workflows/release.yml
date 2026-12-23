@@ -5,6 +5,7 @@ name: release
 #   runtime-<key>-macos-arm64.tar.xz  the interpreter and the packages; rebuilt only when they change
 #   core-<version>.tar.xz           the project's own code and data, a megabyte
 #   manifest.json                   what the app downloads on its first run, with sizes and hashes
+#   appcast.xml                     how an installed copy finds this version and checks that it is ours
 # The engine and the app are built side by side; documentation/RELEASING.md has the whole story.
 # A preflight job refuses to build anything when a signing secret is missing or a model the release
 # needs is not published. Before the draft is created, a verify job checks the exact files that will
@@ -106,6 +107,7 @@ jobs:
           NOTARY_KEY_P8_BASE64: ${{ secrets.NOTARY_KEY_P8_BASE64 != '' }}
           NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID != '' }}
           NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID != '' }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY != '' }}
         run: '"$RUNNER_TEMP/airflow-tools/preflight/bin/python" tools/packaging/preflight.py'
 
   engine:
@@ -256,12 +258,22 @@ jobs:
           : "${AIRFLOW_NOTARY_PROFILE:?The app requires a notary profile}"
           "$RUNNER_TEMP/airflow-tools/dmg/bin/python" tools/packaging/build_dmg.py \
             --out dist --release "$VERSION" \
-            --setup-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}"
+            --setup-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}" \
+            --feed-url "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/appcast.xml"
           xcrun stapler validate dist/Airflow-*.dmg
+      - name: Sign the disk image for the updater
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          "$RUNNER_TEMP/airflow-tools/dmg/bin/python" tools/packaging/appcast.py \
+            --folder dist --release "$VERSION" \
+            --download-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app
-          path: dist/Airflow-*.dmg
+          path: |
+            dist/Airflow-*.dmg
+            dist/appcast.xml
           compression-level: 0
           if-no-files-found: error
       - name: Remove the temporary signing keychain
@@ -302,7 +314,7 @@ jobs:
       - name: Write the manifest and the checksums
         run: |
           "$RUNNER_TEMP/airflow-tools/manifest/bin/python" tools/packaging/build_manifest.py --folder dist --release "$VERSION"
-          cd dist && shasum -a 256 Airflow-*.dmg runtime-*.tar.xz core-*.tar.xz manifest.json > SHA256SUMS
+          cd dist && shasum -a 256 Airflow-*.dmg runtime-*.tar.xz core-*.tar.xz manifest.json appcast.xml > SHA256SUMS
       - name: Verify the exact assets before the draft is created
         run: uv run --no-project --python 3.12 python tools/packaging/verification.py --folder dist --release "$VERSION" --require-signed
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -345,6 +357,8 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
         run: |
           : "${GITHUB_SHA:?The draft requires the exact commit}"
-          gh release create "v$VERSION" --draft --verify-tag --target "$GITHUB_SHA" \
+          prerelease=()
+          case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "v$VERSION" --draft "${prerelease[@]}" --verify-tag --target "$GITHUB_SHA" \
             --title "Airflow $VERSION" --generate-notes \
-            dist/Airflow-*.dmg dist/runtime-*.tar.xz dist/core-*.tar.xz dist/manifest.json dist/SHA256SUMS
+            dist/Airflow-*.dmg dist/runtime-*.tar.xz dist/core-*.tar.xz dist/manifest.json dist/appcast.xml dist/SHA256SUMS

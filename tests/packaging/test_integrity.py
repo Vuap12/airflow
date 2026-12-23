@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.update_fakes import write_feed
 from tools.packaging import build_manifest, verification
 
 
@@ -29,7 +30,7 @@ def _manifest(folder: Path) -> dict:
     ]}
 
 
-def _write_checksums(folder: Path, names: tuple[str, ...] = (verification.MANIFEST, RUNTIME, CORE, DMG)) -> None:
+def _write_checksums(folder: Path, names: tuple[str, ...] = (verification.MANIFEST, verification.FEED_NAME, RUNTIME, CORE, DMG)) -> None:
     (folder / verification.CHECKSUMS).write_text("".join(f"{_digest(folder / name)}  {name}\n" for name in names))
 
 
@@ -38,6 +39,7 @@ def folder(tmp_path: Path) -> Path:
     for name in (RUNTIME, CORE, DMG):
         (tmp_path / name).write_bytes(name.encode())
     (tmp_path / verification.MANIFEST).write_text(json.dumps(_manifest(tmp_path)))
+    write_feed(tmp_path, DMG, RELEASE)
     _write_checksums(tmp_path)
     return tmp_path
 
