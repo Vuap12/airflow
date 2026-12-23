@@ -9,6 +9,8 @@ All notable changes to Airflow are documented in this file. The format is based 
 
 ### Updates (2026-12-23)
 
+- The models trained for Airflow are published, with the lighter copy of the speech model, and `install_models.py
+  --download` installs them in a checkout.
 - A copy from a published release finds newer versions, asks, and installs them by itself: no second disk image to
   download. Each update is checked with our key, and only the parts that changed are fetched.
 - **Settings > General** turns the daily question off, and **About** asks at once.

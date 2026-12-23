@@ -116,17 +116,19 @@ without a microphone, model downloads or control of your computer.
 
 ### Talk to your Mac
 
-The two small models trained for Airflow, which pick a control on the Mac, are not published yet.
-Without them, what the rules don’t know goes to the account you choose.
+The first line is optional. It installs the two small models trained for Airflow, which pick a control
+on the Mac, and a lighter copy of the speech model: 1.3 GB, with the [GitHub CLI](https://cli.github.com)
+signed in. Without them, what the rules don’t know goes to the account you choose.
 
 ```sh
+.venv/bin/python tools/packaging/install_models.py --download
 printf '%s\n' "your-openrouter-key" | .venv/bin/python -m runtime.secrets OPENROUTER_API_KEY
 .venv/bin/python -m runtime --doctor
 .venv/bin/python -m runtime
 ```
 
-The first line is optional and turns [cloud planning](#optional-cloud-planning) on. The first start
-downloads a public speech model, about 2.5 GB. macOS asks you to allow the microphone, Accessibility
+The second line is optional too and turns [cloud planning](#optional-cloud-planning) on. Without the
+models of the first line, the first start downloads the public speech model, about 2.5 GB. macOS asks you to allow the microphone, Accessibility
 and Input Monitoring for your terminal. macOS 27.3 calls the second one System & App Protection
 Override. Screen Recording is optional: without it the planner gets no picture. The
 [setup guide](documentation/SETUP.md) covers the permissions, other providers, servers on your own

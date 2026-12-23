@@ -17,7 +17,8 @@ one of 25 languages. English and Spanish have the broadest command coverage. The
   `llama.cpp` for the local llama.cpp planner; and the `release` dependency group for disk images.
 
 A signed public release is still pending. The current path is to run from a checkout, and it works
-without the model packs trained for Airflow, which are not published yet: see
+with or without the model packs trained for Airflow, which are in the
+[models-v1](https://github.com/galfrevn/airflow/releases/tag/models-v1) release: see
 [Start today](#start-today).
 
 ## Install from a checkout
@@ -57,7 +58,9 @@ printf '%s\n' "your-openrouter-key" | .venv/bin/python -m runtime.secrets OPENRO
   again to retry, or give it a typed command, which needs no speech model:
   `.venv/bin/python -m runtime --text "open Notes"`.
 - **The local selector** (`models/selector`) is used only when it is there. With it, more commands
-  are resolved on the Mac without a provider.
+  are resolved on the Mac without a provider. `.venv/bin/python tools/packaging/install_models.py
+  --download` installs it with its prefilter and a lighter copy of the speech model, 1.3 GB in all,
+  which also saves the 2.5 GB download of the first start. It needs `gh`, signed in.
 
 `.venv/bin/python -m runtime --doctor` (add `--lang es` for Spanish) checks the permissions, the
 screen capture (it names the Screen Recording pane when the front window cannot be captured), the

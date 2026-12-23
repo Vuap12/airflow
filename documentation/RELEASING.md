@@ -11,8 +11,9 @@ Once, on the Mac that has the Developer ID certificate:
 3. Run `sh tools/scripts/setup_release.sh`. It checks both with macOS and Apple, makes the key that
    signs updates, puts the six secrets in GitHub and writes `tools/packaging/update-key.pub`.
    Commit that file.
-4. Publish the models with `python tools/packaging/publish_models.py --tag models-v1` and commit
-   `data/models.release.json`.
+
+The models are published already, in the `models-v1` release. When one changes, publish the set again
+with `python tools/packaging/publish_models.py --tag models-v2` and commit `data/models.release.json`.
 
 For each version: change `version` in `pyproject.toml`, merge it to `main`, then
 `git tag v0.3.0 && git push origin v0.3.0`. The workflow leaves a draft in GitHub Releases. Install
@@ -334,9 +335,8 @@ and the pointer model load only from the local Hugging Face cache (`local_files_
 `-R`), and its `--archives` path uses a local archive folder without `gh`. Neither path checks the
 GitHub release metadata that `preflight` checks.
 
-This checkout does not contain `data/models.release.json`, so `preflight` currently blocks the
-release workflow and no draft can be created by this workflow until the owner publishes the model
-packs and commits that file. The release disk image carries only the Swift client; first launch
+The packs are published in the `models-v1` release and listed in `data/models.release.json`; change
+them with a new tag, never inside one that a published app reads. The release disk image carries only the Swift client; first launch
 needs a published release's `manifest.json`, runtime, core and every required model, all reachable
 from the app's `AirflowSetupURL`. A local `make dmg` build or a draft release is not a standalone
 installation. For a self-contained local image that embeds the payload, see
