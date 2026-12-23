@@ -2,7 +2,7 @@
 
 Static review of the codebase on 2026-12-16; no live Mac or model benchmark was run. File
 references point to that revision. Fixes and later decisions are recorded in
-[DECISIONS.md](DECISIONS.md), and current priorities are in [LATER.md](LATER.md).
+[DECISIONS.md](../DECISIONS.md), and current priorities are in [ROADMAP.md](../ROADMAP.md).
 
 ## Verdict
 
@@ -62,7 +62,7 @@ synthetic chains say nothing about final-clause completion.
 | Audio and close | 80 ms blocks; roughly 0 to 160 ms to the next decode plus 84 to 88 ms measured compute on short samples; 160 ms trigger pause or 400 ms normal silence. These overlap. | Timestamp at capture, bound audio age, coalesce intermediate decodes and speculate on stable prefixes without committing uncertain actions. |
 | Listener backlog | A synchronous `_brain_clause` blocks consumption for the entire decision and settle, roughly 0.27 s to several seconds; the mic queue is unbounded. | Separate capture/endpointing from serialized model scheduling and dispatch; discard obsolete work on takeover. |
 | AX and labels | `runtime/ready.py` estimates 50 to 250 ms per read; full capture budgets 1.5 s window plus 1 s menus, not typical times. Cold label embedding is estimated at ~50 ms in `action/prefilter.py`; warm query a few ms. | Reuse the settled snapshot, update changed subtrees on notifications, cache menus per app and pre-embed changed labels only. |
-| Selection | [RESEARCH.md](RESEARCH.md) section 9: 275/263 ms median, 316/312 ms p90 (es/en), including retrieval; 4-bit still takes 232/218 ms. | Replace greedy generation on common choices with one batched scoring pass. The warm KV cache ends before `Elements:`; priming embeds labels, not the shortlist prompt (`action/mlx_selector.py`). |
+| Selection | [RESEARCH.md](../RESEARCH.md) section 9: 275/263 ms median, 316/312 ms p90 (es/en), including retrieval; 4-bit still takes 232/218 ms. | Replace greedy generation on common choices with one batched scoring pass. The warm KV cache ends before `Elements:`; priming embeds labels, not the shortlist prompt (`action/mlx_selector.py`). |
 | Replanning and page waits | 350 ms per replan; two stable reads at 150 ms spacing cost ~200 to 500 ms at the above read rates. Front/page waits allow 3/5 s, then ordinal polling another 6 s at 300 ms intervals. | Subscribe before dispatch, check the expected change, share one deadline and reuse the matching read. Browser load time remains real. |
 | Visible action | 180 ms glide, another 80 ms before targeted typing, ~20 ms per key combo; launched-browser path adds 400 ms if it waited. | Keep visible motion, scale duration by distance, and replace focus/launch sleeps with verified readiness. |
 

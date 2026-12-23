@@ -1,7 +1,7 @@
 # Historical d1 benchmark source transcripts
 
 These are historical source transcripts from the 18 December 2026 `d1-2B` measurements
-described in [TRAINING_PLAN.md](../../../TRAINING_PLAN.md). They are kept for reference only,
+described in [TRAINING_PLAN.md](../../../archive/TRAINING_PLAN.md). They are kept for reference only,
 are not an active benchmark, and are not maintained or run by the project.
 
 The seven originals were renamed from `.py` to `.py.txt` so they cannot be imported, collected

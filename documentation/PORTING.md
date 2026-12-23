@@ -6,7 +6,7 @@ loop, the selector, the planner) has no business knowing the operating system, a
 `runtime/host/` is the boundary where the operating system is named. This document describes
 that boundary, the macOS code that still has to move behind it, and concrete steps for a
 Windows host. See [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md) and
-[LATER.md](LATER.md) for the rest of the design.
+[ROADMAP.md](ROADMAP.md) for the rest of the design.
 
 ## What is in place now
 
@@ -294,7 +294,7 @@ engine, and they should stay as they are:
 | `transcription/langid.py` | Foundation `NSLocale` for the system language |
 | `transcription/moonshine.py`, `transcription/parakeet.py`, `transcription/whisper.py`, `transcription/cohere.py`, `transcription/packed.py`, `transcription/bias.py` | torch and MLX (Apple-only) |
 | `action/mlx_selector.py`, `action/mlx_encoder.py`, `action/torch_encoder.py` | MLX (Apple-only) and the torch fallback encoder |
-| `desktop/application/menubar.py`, `desktop/overlay/app.py` | AppKit |
+| `desktop/overlay/app.py` | AppKit |
 | `clients/macos/` | Swift menu bar client, settings, overlay and setup code for macOS only |
 | `tools/packaging/` | The `.app` bundle, `codesign`, `xcrun`, signing and notarization |
 
@@ -326,7 +326,7 @@ macOS facts. They should be keyed by platform, with the neutral parts staying at
 | `runtime/support.py:APPLICATION_SUPPORT` (settings, memory, plans, lessons, `me.yaml`) | `~/Library/Application Support/Airflow/...`, with a legacy fallback folder still read | One path per platform (`%APPDATA%`, `$XDG_CONFIG_HOME`), behind the same helper. `runtime/models.py:_system_folder` already chooses `LOCALAPPDATA` and `XDG_DATA_HOME` for fetched models |
 
 Other data files stay neutral, including `data/sites.yaml` (URLs), `data/scroll.yaml` (phrases),
-`data/memory.yaml` (phrases), `data/app.yaml` (menu strings), `data/stt.yaml` (model names) and
+`data/memory.yaml` (phrases), `data/stt.yaml` (model names) and
 `data/lang/*.yaml` apart from the shortcuts above.
 
 ## Concrete steps for Windows readiness
@@ -350,8 +350,9 @@ High-priority blockers in the current code:
   `runtime/host/speech.py` (AVFoundation), `runtime/host/gemini_socket.py` and
   `runtime/host/websocket.py` (Foundation) and `runtime/background/keys.py: PidBridge`
   (`CGEventPostToPid`, Quartz wheel). The engine above them is portable and tested with fakes.
-- There is no native Windows build yet: `clients/` only contains `clients/macos/`, and
-  `tools/packaging/` builds the macOS app and DMG.
+- There is no Windows app yet: `clients/windows/` holds the Rust crates for the wire records, the core's
+  transport and the native bridge, and `tools/packaging/windows/` stages its runtime. The app and the disk
+  image that `tools/packaging/` builds are for macOS.
 
 1. **Tighten the contract and its security invariants.** Make secure-field state able to express
    "unknown" and fail closed in `Guards` and the executor, keep `Host` typed, and add fake-host
@@ -434,7 +435,7 @@ High-priority blockers in the current code:
 ## Profile before Rust
 
 Do not rewrite the engine in Rust to port it. The bottlenecks measured in
-[PERFORMANCE_RESEARCH.md](PERFORMANCE_RESEARCH.md) are not Python logic: Python's own share was
+[PERFORMANCE_RESEARCH.md](archive/PERFORMANCE_RESEARCH.md) are not Python logic: Python's own share was
 about 0.09 ms of logic and 6 MB of interpreter against 45-90 ms of speech decoding, about 100 ms
 of selector work, accessibility answers from other apps, fixed pauses and a planner round trip of
 about 465 ms. The models cost the same from any language, and the first Windows/Linux work is

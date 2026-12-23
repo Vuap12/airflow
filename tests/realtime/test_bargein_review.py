@@ -4,12 +4,12 @@ import numpy as np
 
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.resample import pcm16
 from runtime.realtime.runner import SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from tests.realtime.scene import Scene
-from tests.realtime.test_build_session import MutableClock, REPLY_AUDIO
+from tests.realtime.test_build_session import REPLY_AUDIO, MutableClock
+from tests.support.realtime_fakes import FakeBackend
 
 
 def test_ordinary_speech_does_not_cancel_a_delegated_task() -> None:

@@ -8,7 +8,6 @@ from runtime.guide import gate
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.build import _task_runner
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from runtime.realtime.task import DelegatedTask, TaskOutcome, TaskState
@@ -19,6 +18,7 @@ from tests.realtime.test_build_guide import FakeCloud, FakeParts
 from tests.realtime.test_runner_conversation import FakeMicrophone, MovingClock, reply_audio
 from tests.realtime.test_runner_worker import wait_until
 from tests.support.live_fakes import FakeExecutor
+from tests.support.realtime_fakes import FakeBackend
 
 
 def call(tool: str, arguments: dict[str, object], call_id: str) -> RealtimeEvent:

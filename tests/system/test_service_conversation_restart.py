@@ -5,10 +5,10 @@ import time
 
 import numpy as np
 
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.service import Service
 from runtime.stopflag import StopFlag
+from tests.support.realtime_fakes import FakeBackend
 
 
 class Microphone:

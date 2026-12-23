@@ -125,15 +125,6 @@ def missing() -> list[str]:
     return [name for name in lock() if path(name) is None]
 
 
-def to_fetch() -> int:
-    """Bytes still to come for what is missing (what is already on disk is not counted)."""
-    total = 0
-    for name in missing():
-        for rel, meta in ((lock().get(name) or {}).get("files") or {}).items():
-            total += max(0, int(meta["bytes"]) - _have(os.path.join(home(), name, rel), int(meta["bytes"])))
-    return total
-
-
 def _have(target: str, size: int) -> int:
     for candidate, whole in ((target, True), (target + ".part", False)):
         try:

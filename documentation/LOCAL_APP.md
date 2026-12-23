@@ -72,8 +72,8 @@ installed runtime under `~/Library/Application Support` is ignored.
 
 ## Limits compared with the current local setup
 
-No public release has shipped yet, and the current local paths remain checkout runs, the Python
-launcher under `~/Applications`, or a local setup manifest. `make dev-app` is the development
+No public release has shipped yet, and the current local paths remain checkout runs or a local
+setup manifest. `make dev-app` is the development
 choice for the Swift client: it builds no installer, disk image, notarized release or setup
 manifest, and does not replace or update those local installs. The bundle is ad hoc signed for
 local use and is not a distribution build.

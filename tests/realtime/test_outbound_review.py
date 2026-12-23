@@ -11,13 +11,13 @@ from runtime import preferences
 from runtime.conversationrun import run_conversation
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from runtime.stopflag import StopFlag
 from tests.realtime.scene import Scene
 from tests.realtime.test_runner_conversation import silence, tool_call
 from tests.realtime.test_runner_worker import BlockingExecutor, Live, QueueMicrophone, wait_until
+from tests.support.realtime_fakes import FakeBackend
 
 
 class BlockingSendBackend(FakeBackend):

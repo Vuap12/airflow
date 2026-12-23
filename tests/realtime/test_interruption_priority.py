@@ -4,13 +4,13 @@ import numpy as np
 
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.resample import pcm16
 from runtime.realtime.runner import SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from runtime.stopflag import StopFlag
 from tests.realtime.scene import Scene
 from tests.realtime.test_agent import tool_call
+from tests.support.realtime_fakes import FakeBackend
 
 
 def test_act_then_heard_stop_in_one_poll_runs_no_action_and_answers_interrupted_once() -> None:

@@ -1,6 +1,6 @@
 # Project rules for agents
 
-Airflow is a voice agent that drives a Mac: the user speaks (Spanish or English), and the Mac acts while they are still speaking. Everything runs on the Mac. Read `README.md`, `documentation/DECISIONS.md`, `documentation/LATER.md`, `documentation/ARCHITECTURE.md`, `documentation/PORTING.md` and `documentation/CODE.md` for context. **Before writing or changing any code, read `documentation/CODE.md`: it is the binding style, structure, security and git standard for agents.**
+Airflow is a voice agent that drives a Mac: the user speaks (Spanish or English), and the Mac acts while they are still speaking. Everything runs on the Mac. Read `README.md`, `documentation/DECISIONS.md`, `documentation/ROADMAP.md`, `documentation/ARCHITECTURE.md`, `documentation/PORTING.md` and `documentation/CODE.md` for context. **Before writing or changing any code, read `documentation/CODE.md`: it is the binding style, structure, security and git standard for agents.**
 
 ## How it fits together
 

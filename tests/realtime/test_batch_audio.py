@@ -4,11 +4,11 @@ import pytest
 
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from tests.realtime.scene import Scene
 from tests.realtime.test_runner_conversation import reply_audio
+from tests.support.realtime_fakes import FakeBackend
 
 
 @pytest.mark.parametrize("interruption", [

@@ -8,7 +8,6 @@ from runtime.guide import gate
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.build import _adopt_saved_mode
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeAudioOut, FakeBackend
 from runtime.realtime.runner import ConversationRunner, Reason, SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from tests.realtime.scene import Scene
@@ -16,6 +15,7 @@ from tests.realtime.test_build_guide import FakeParts, saved_mode
 from tests.realtime.test_runner_conversation import FakeMicrophone, MovingClock, reply_audio
 from tests.realtime.test_task_safety import blocking_task, call
 from tests.support.live_fakes import FakeExecutor
+from tests.support.realtime_fakes import FakeAudioOut, FakeBackend
 
 
 def test_saved_guide_mode_stops_the_worker_on_the_next_step(tmp_path: Path) -> None:

@@ -175,7 +175,7 @@ Rejected on sight:
 
 ## Security practices
 
-Apply these on every change; `SECURITY.md` and `documentation/AUDIT.md` are the reference.
+Apply these on every change; `SECURITY.md` is the reference.
 
 - **Fail closed.** Missing local weights, unknown permission state, unreadable secure field or
   unavailable platform API means "do not act", never "try anyway".

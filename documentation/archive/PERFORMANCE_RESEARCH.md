@@ -10,8 +10,8 @@ Numbers in the Measured section were reproduced locally on that machine. Numbers
 **external** come from papers, model cards or vendor reports and were not reproduced on this
 Mac. The tables describe the research baseline; the text notes which findings have since
 shipped. Remaining work is marked as future work. Licences and attribution for models and
-packages are in [THIRD_PARTY.md](THIRD_PARTY.md); related context is in
-[DECISIONS.md](DECISIONS.md), [MEMORY.md](MEMORY.md) and [LATER.md](LATER.md).
+packages are in [THIRD_PARTY.md](../THIRD_PARTY.md); related context is in
+[DECISIONS.md](../DECISIONS.md), [MEMORY.md](../MEMORY.md) and [ROADMAP.md](../ROADMAP.md).
 
 ## Measured
 
@@ -136,7 +136,7 @@ number is stated.
   (`runtime/service.py`); always-loaded models are released after ten idle minutes and loaded
   again when listening starts (`data/fast.yaml: memory.idle_release_s`, `runtime/mem.py`).
   Optional pointer and second-hearing models load on demand under the memory policy in
-  [MEMORY.md](MEMORY.md).
+  [MEMORY.md](../MEMORY.md).
 
 ## External (not reproduced here)
 

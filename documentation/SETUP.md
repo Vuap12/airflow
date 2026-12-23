@@ -8,8 +8,7 @@ one of 25 languages. English and Spanish have the broadest command coverage. The
 
 - Apple Silicon Mac with macOS 14 or later. Windows and Linux are not implemented.
 - Python 3.12 or 3.13, managed through [uv](https://docs.astral.sh/uv/).
-- Xcode command line tools with a Swift 6 toolchain when building the Swift menu bar client or the
-  native launcher.
+- Xcode command line tools with a Swift 6 toolchain when building the Swift menu bar client.
 - Node.js 24 and npm for the static site checks (`make site-check`), plus `actionlint` and
   `shellcheck` for `make lint`.
 - Optional: `gh` (authenticated, run from the repository checkout) only for the verified
@@ -165,8 +164,7 @@ The first offline check is `make demo` above; it needs no models. The model path
   `prefilter` and `stt` from `data/models.lock.json`) from `data/models.yaml` `base_url` or
   `AIRFLOW_MODELS_URL` into `~/Library/Application Support/Airflow/models/<name>` (or
   `AIRFLOW_MODELS`). It verifies each file's size and SHA-256 and resumes partial `.part`
-  downloads. `data/models.yaml` has an empty `base_url`, so no address is configured by default
-  and a light app build (`build_app.py --light`) is refused unless `AIRFLOW_MODELS_URL` is set.
+  downloads. `data/models.yaml` has an empty `base_url`, so no address is configured by default.
   Existing local packs take precedence.
 - **Public Hugging Face models:** these are separate optional downloads, not part of the release
   index, release assets or shipped weights. The second step of `setup_models.sh`
@@ -267,37 +265,6 @@ delete, pay or install. `remove "<app>"` drops one app's notes and `clear` drops
 Model Context Protocol on standard input and output; without `--live` it observes and
 checks actions without carrying them out. See [MCP.md](MCP.md) for the client registration and the safety rules.
 
-### Python menu bar app
-
-```sh
-.venv/bin/python -m desktop.application.menubar
-```
-
-This starts the Python menu bar client from the checkout. The menu starts and stops listening,
-selects language, activation mode, hold key and brain, and saves the selected language with the
-other preferences so it is restored on the next start. It shows the last transcript and error,
-offers a permission grant action for missing permissions, and opens the memory file. Start is
-disabled while Accessibility is missing.
-
-### Installed launcher app
-
-```sh
-.venv/bin/python tools/packaging/build_app.py
-open ~/Applications/Airflow.app
-```
-
-The builder copies the code, data and any models present into
-`~/Library/Application Support/Airflow/runtime`, creates its own Python environment, and writes an
-ad hoc signed launcher at `~/Applications/Airflow.app`. Run it again after code or model changes.
-Logs go to `~/Library/Logs/Airflow/`. The build warns when `.venv` or `models/selector` is
-missing. `--light` omits models and fetches them on first start, but only when
-`data/models.lock.json` lists `selector` and `prefilter` and `data/models.yaml` has a `base_url`
-or `AIRFLOW_MODELS_URL` is set; as shipped, `base_url` is empty and a light build is refused. The
-fetch checks every file against `data/models.lock.json` with size and SHA-256 and resumes partial
-`.part` downloads. Rebuilding changes the app bundle, so macOS may ask
-for permissions again unless a stable signing identity is configured; an ad hoc signature is for
-development only. The menu shows permissions still missing.
-
 ### Swift menu bar client against a checkout
 
 From the repository root, with or without the model packs:
@@ -352,7 +319,7 @@ Consent is resolved in this order (`runtime/cloud.py`):
 
 1. `AIRFLOW_CLOUD` when set to a recognized value: `1`, `true`, `yes`, `on` or `auto` enables;
    `0`, `false`, `no` or `off` disables.
-2. The saved choice in the settings file: `"cloud": true` (**Automatic** in the Python menu bar app)
+2. The saved choice in the settings file: `"cloud": true` (**Automatic** in older menus)
    or `"cloud": false` (**Only on this Mac** there). An explicit `"cloud": false` keeps planning
    local even when an account is named or a stored key exists. Changing only `account` keeps that
    saved `cloud` choice, so an explicit off stays off; `account: none` saves `cloud: false`.

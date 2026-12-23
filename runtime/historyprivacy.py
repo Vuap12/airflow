@@ -154,11 +154,6 @@ def named(line: str, element: Element | None) -> str:
     return f'{line} ({element.kind} "{element.label[:MAX_NAME_CHARACTERS]}")'
 
 
-def redact_history(history: Iterable[str]) -> list[str]:
-    """Return the controls-only history, dropping unsafe, malformed and unknown lines."""
-    return [safe for line in history if (safe := safe_controls_line(line)) is not None]
-
-
 def planner_history(
     history: Iterable[str],
     *,

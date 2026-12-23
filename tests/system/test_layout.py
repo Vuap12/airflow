@@ -28,27 +28,3 @@ def test_benchmark_results_are_written_where_git_ignores_them():
     for out in (run.OUT, tasks.OUT):
         assert os.path.commonpath([out, ROOT]) == ROOT
         assert _ignored(os.path.join(out, "x.json")), out
-
-
-def test_the_packages_the_app_is_built_from_exist():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(
-        "build_app", os.path.join(ROOT, "tools", "packaging", "build_app.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    assert os.path.realpath(mod.ROOT) == os.path.realpath(ROOT)
-    for name in mod.CODE:
-        assert os.path.isdir(os.path.join(ROOT, name)), name
-
-
-def test_the_builder_looks_for_the_models_it_copies(tmp_path):
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(
-        "build_app", os.path.join(ROOT, "tools", "packaging", "build_app.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    (tmp_path / ".venv" / "bin").mkdir(parents=True)
-    (tmp_path / ".venv" / "bin" / "python").write_text("")
-    for name in mod.MODELS:
-        (tmp_path / "models" / name).mkdir(parents=True)
-    assert not [p for p in mod.problems(str(tmp_path)) if "selector" in p]

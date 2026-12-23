@@ -13,10 +13,10 @@ from runtime import preferences
 from runtime.audio import MicrophoneUnavailable
 from runtime.conversationrun import run_conversation
 from runtime.realtime.agent import LiveAgent
-from runtime.realtime.fake import FakeBackend
-from runtime.realtime.runner import ConversationRunner, ENDED_MESSAGES, Reason, SessionTap
+from runtime.realtime.runner import ENDED_MESSAGES, ConversationRunner, Reason, SessionTap
 from runtime.stopflag import StopFlag
 from tests.realtime.scene import Scene
+from tests.support.realtime_fakes import FakeBackend
 
 
 class BlockingMicrophone:

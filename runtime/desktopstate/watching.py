@@ -147,10 +147,6 @@ class Watch:
             return self._tracker.structural_changed_since(mark, window)
         return self.changed_since(mark)
 
-    def current_revisions(self, window: object = None) -> DesktopRevisions:
-        """Return the current target revisions."""
-        return self._tracker.revisions(window)
-
     def settle(self, mark: int, first_s: float = 0.3, quiet_s: float = 0.06,
                timeout_s: float = 1.5, sleep: Callable[[float], None] = time.sleep,
                stopped: Callable[[], bool] | None = None) -> str:

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from desktop.overlay import client
-from desktop.overlay.client import NullOverlay, Overlay
+from desktop.overlay.client import Overlay
 from desktop.overlay.protocol import (
     ANSWER_LINES,
     Answer,
@@ -510,19 +510,6 @@ def test_stop_does_not_wait_for_a_helper_that_stopped_reading():
     overlay.stop()
     assert time.monotonic() - start < 1.0
     assert proc.killed
-
-
-def test_null_overlay_does_nothing():
-    overlay = NullOverlay()
-    assert overlay.start() is False
-    overlay.state("listening")
-    overlay.transcript("hola")
-    overlay.ring([1, 2, 3, 4])
-    overlay.confirm("¿?", 3)
-    overlay.answer("Listo.", 5)
-    overlay.draw("circle", [1, 2, 3, 4], "acá")
-    overlay.clear()
-    overlay.stop()
 
 
 def test_the_client_never_imports_the_window():

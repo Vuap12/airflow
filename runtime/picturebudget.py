@@ -191,11 +191,6 @@ def take_context(snapshot: Snapshot) -> PictureContext | None:
     return _bind(snapshot, ignore_contents=not strict())
 
 
-def is_safe_to_capture(snapshot: Snapshot) -> bool:
-    """Reject missing identity, incomplete reads and sensitive content."""
-    return capture_context(snapshot) is not None
-
-
 def _identity(context: PictureContext) -> tuple[int, str, Binding]:
     return context.pid, context.bundle_id, context.binding
 

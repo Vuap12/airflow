@@ -11,7 +11,6 @@ from runtime.guide import gate
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.build import _run
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.resolver import Resolver
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeEvent
@@ -22,6 +21,7 @@ from tests.realtime.test_build_guide import FakeParts
 from tests.realtime.test_runner_conversation import tool_call
 from tests.realtime.test_runner_worker import QueueMicrophone, wait_until
 from tests.support.live_fakes import FakeExecutor
+from tests.support.realtime_fakes import FakeBackend
 
 
 def test_production_dispatch_checks_cancellation_after_the_fresh_screen_read() -> None:

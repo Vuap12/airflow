@@ -5,11 +5,11 @@ from collections.abc import Callable, Sequence
 from runtime.actions import Action
 from runtime.judge.schema import Answer, Evidence, Question
 from runtime.realtime.agent import LiveAgent, LiveDeps
-from runtime.realtime.fake import FakeAudioOut, FakeBackend
 from runtime.realtime.resolver import Resolver
 from runtime.result import DONE, Result
 from runtime.snapshot import Element, Snapshot
 from runtime.stopflag import StopFlag
+from tests.support.realtime_fakes import FakeAudioOut, FakeBackend
 
 
 def screen() -> Snapshot:

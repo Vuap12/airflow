@@ -13,13 +13,13 @@ from runtime.guide import gate
 from runtime.intelligence.policy import Policy
 from runtime.planner import ChatBrain
 from runtime.realtime.build import _runner
-from runtime.realtime.fake import FakeAudioOut, FakeBackend
 from runtime.realtime.runner import ConversationRunner
 from tests.realtime.test_agent import tool_call
 from tests.realtime.test_build_guide import FakeParts
 from tests.realtime.test_runner_worker import wait_until
 from tests.support.axfakes import CountingAX, FakeReader
 from tests.support.live_fakes import FakeExecutor
+from tests.support.realtime_fakes import FakeAudioOut, FakeBackend
 
 
 @pytest.fixture(autouse=True)

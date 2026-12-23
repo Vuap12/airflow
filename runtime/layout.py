@@ -74,7 +74,6 @@ def _us_strokes() -> dict[str, Stroke]:
 
 
 _US_STROKES = _us_strokes()
-_FALLBACK_KEYMAP: Mapping[str, Stroke] = _US_STROKES
 _SOURCE: KeyboardLayout | None = None
 _SHIFT = 0x0200 >> 8
 _OPTION = 0x0800 >> 8
@@ -100,12 +99,6 @@ def phone_strokes(character: str) -> tuple[Stroke, ...]:
     return (stroke,) if stroke else ()
 
 
-def set_fallback(keymap: Mapping[str, Stroke]) -> None:
-    """Set the compatibility map for platforms without Carbon."""
-    global _FALLBACK_KEYMAP
-    _FALLBACK_KEYMAP = keymap
-
-
 def use(source: KeyboardLayout | None) -> None:
     """Select a layout provider or restore the system default."""
     global _SOURCE
@@ -127,7 +120,7 @@ class MacKeyboardLayout:
         """Check the active source before reusing a translated layout."""
         if self._sources is None:
             if sys.platform != 'darwin':
-                return _FALLBACK_KEYMAP
+                return _US_STROKES
             self._sources = CarbonKeyboard()
 
         source = self._sources.copy_source()

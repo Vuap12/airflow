@@ -503,10 +503,6 @@ class Executor(CursorActions):
     def _live_attrs(self, handle: object, names: list[str] | None = None) -> dict[str, object]:
         return livecontrol.live_attrs(getattr(self.reader, "ax", None), handle, names)
 
-    def _live_child_text(self, handle, depth: int = 0) -> str | None:
-        """The child-derived label read live, for rows and buttons named by their content."""
-        return livecontrol.live_child_text(getattr(self.reader, "ax", None), handle, depth)
-
     def _still_same(self, el, raw=None) -> bool:
         return livecontrol.still_same(getattr(self.reader, "ax", None), el, raw)
 

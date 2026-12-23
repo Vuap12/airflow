@@ -6,13 +6,13 @@ from dataclasses import replace
 from runtime.actions import parse_line
 from runtime.realtime.agent import LiveAgent
 from runtime.realtime.enums import EventKind
-from runtime.realtime.fake import FakeBackend
 from runtime.realtime.runner import ConversationRunner, SessionTap
 from runtime.realtime.schema import RealtimeEvent
 from runtime.realtime.task import DelegatedTask, TaskOutcome, TaskState
 from runtime.stopflag import StopFlag
 from tests.realtime.scene import Scene
 from tests.realtime.test_runner_conversation import FakeMicrophone, MovingClock
+from tests.support.realtime_fakes import FakeBackend
 
 
 def test_conversation_waits_for_blocked_worker_before_returning() -> None:

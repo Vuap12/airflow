@@ -7,6 +7,15 @@ All notable changes to Airflow are documented in this file. The format is based 
 
 ## [Unreleased]
 
+### A smaller repository (2026-12-23)
+
+- The Swift client is the only menu bar app. The Python menu and the builder of its launcher are removed, and with them
+  `make app`; `make dev-app` runs the client from a checkout. An app that the old builder installed keeps working and is
+  no longer updated.
+- Code that only tests called and four benchmark probes that nothing ran are removed.
+- Records of finished work moved to `documentation/archive/`, and the deferred work is now part of the
+  [roadmap](ROADMAP.md#deferred-ideas).
+
 ### Updates (2026-12-23)
 
 - The models trained for Airflow are published, with the lighter copy of the speech model, and `install_models.py
