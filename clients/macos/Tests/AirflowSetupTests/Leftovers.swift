@@ -21,7 +21,7 @@ extension Downloads {
         await setup.start()?.value
 
         #expect(setup.allDone && setup.failure == nil)
-        #expect(try names(in: root) == ["installed.json", "models"])
+        #expect(try names(in: root) == ["installed.json", "manifest.json", "models"])
         #expect(try names(in: root.appending(path: "models")) == ["main"])
     }
 

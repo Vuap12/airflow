@@ -37,6 +37,7 @@ extension Fetcher: SetupSource {}
     private var payloadSizes: [String: Int64] = [:]
     private var rate = Rate()
     private var lastUpdate = ContinuousClock.now
+    private var received: Manifest?
     var capacity: (URL) throws -> Int64 = { root in
         let space = try root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         guard let available = space.volumeAvailableCapacityForImportantUsage else { throw SetupIssue.storage }
@@ -123,6 +124,7 @@ extension Fetcher: SetupSource {}
             let origin = try setupSource()
             try await prepare(origin)
             try await install(required: true, using: origin)
+            try saveManifest()
             try await install(required: false, using: origin)
             current = nil
         } catch {
@@ -147,6 +149,40 @@ extension Fetcher: SetupSource {}
         }
     }
 
+    /// Ask for the release again at each start, and go on with the installed one when nobody answers.
+    private func release(_ origin: any SetupSource) async throws -> Manifest {
+        do {
+            let manifest = try await origin.manifest()
+            received = manifest
+            return manifest
+        } catch {
+            guard Self.isUnanswered(error), case .folder(let folder) = source,
+                  let saved = SavedManifest.load(from: installer.root, for: folder),
+                  try isInstalled(saved) else { throw error }
+
+            return saved
+        }
+    }
+
+    private func isInstalled(_ manifest: Manifest) throws -> Bool {
+        let recorded = try installer.installed()
+
+        return try manifest.items.filter(\.required).allSatisfy { try installer.contains($0, recorded: recorded) }
+    }
+
+    private func saveManifest() throws {
+        guard let received, case .folder(let folder) = source else { return }
+
+        try SavedManifest(folder: folder, manifest: received).write(to: installer.root)
+    }
+
+    private static func isUnanswered(_ error: Error) -> Bool {
+        switch error {
+        case is URLError, SetupIssue.http, SetupIssue.network: true
+        default: false
+        }
+    }
+
     private var hasBundledPayload: Bool {
         if case .payload = source { return true }
         return false
@@ -154,7 +190,7 @@ extension Fetcher: SetupSource {}
 
     private func prepare(_ origin: any SetupSource) async throws {
         if transfers.isEmpty {
-            let items = try await origin.manifest().items
+            let items = try await release(origin).items
             let ordered = items.filter(\.required) + items.filter { !$0.required }
             transfers = ordered.map { Transfer(item: $0) }
         }

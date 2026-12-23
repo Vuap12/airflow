@@ -141,3 +141,46 @@ extension Downloads {
     let seconds = try #require(rate.remaining(3000))
     #expect(seconds > 10 && seconds < 30)
 }
+
+extension Downloads {
+    @Test func anInstalledReleaseOpensWithNoConnection() async throws {
+        let release = manifest(entry("models/main", body: body))
+        let first = Setup(source: .folder(folder), root: root,
+                          configuration: Stub.serve(Response(body: release), Response(body: body)))
+        await first.start()?.value
+        #expect(first.allDone)
+
+        for status in [0, 503] {
+            let offline = Setup(source: .folder(folder), root: root, configuration: Stub.serve(Response(status: status)))
+            await offline.start()?.value
+            #expect(offline.allDone && offline.failure == nil)
+        }
+        try FileManager.default.removeItem(at: root)
+    }
+
+    @Test func aNewerReleaseIsNotTakenForInstalledWithNoConnection() async throws {
+        let release = manifest(entry("models/main", body: body))
+        let first = Setup(source: .folder(folder), root: root,
+                          configuration: Stub.serve(Response(body: release), Response(body: body)))
+        await first.start()?.value
+
+        let newer = Setup(source: .folder(folder.appending(path: "v9.9.9")), root: root,
+                          configuration: Stub.serve(Response(status: 0)))
+        await newer.start()?.value
+        #expect(newer.failure == .offline && !newer.requiredDone)
+        try FileManager.default.removeItem(at: root)
+    }
+
+    @Test func aMissingFileIsNotTakenForInstalledWithNoConnection() async throws {
+        let release = manifest(entry("models/main", body: body))
+        let first = Setup(source: .folder(folder), root: root,
+                          configuration: Stub.serve(Response(body: release), Response(body: body)))
+        await first.start()?.value
+        try FileManager.default.removeItem(at: root.appending(path: "models/main"))
+
+        let second = Setup(source: .folder(folder), root: root, configuration: Stub.serve(Response(status: 0)))
+        await second.start()?.value
+        #expect(second.failure == .offline && !second.requiredDone)
+        try FileManager.default.removeItem(at: root)
+    }
+}

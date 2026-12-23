@@ -5,11 +5,13 @@ struct Fetcher: Sendable {
     let folder: URL
     let configuration: URLSessionConfiguration
     var delay: Duration = .seconds(1)
+    private static let manifestSeconds: TimeInterval = 10
 
     func manifest() async throws -> Manifest {
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
-        let (bytes, response) = try await session.data(from: folder.appending(path: "manifest.json"))
+        let request = URLRequest(url: folder.appending(path: "manifest.json"), timeoutInterval: Self.manifestSeconds)
+        let (bytes, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw SetupIssue.network }
         guard http.statusCode == 200 else { throw SetupIssue.http(http.statusCode) }
 
