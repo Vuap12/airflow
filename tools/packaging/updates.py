@@ -25,6 +25,11 @@ def public_key(path: Path = PUBLIC_KEY_FILE) -> str | None:
     return text if len(decoded) == KEY_BYTES else None
 
 
+def build_number(release: str) -> str:
+    """The version as the updater orders it: it stops reading at a dash, so 1.0.0-rc.1 becomes 1.0.0rc.1."""
+    return release.replace("-", "", 1)
+
+
 def update_settings(feed_url: str, key: str) -> dict[str, object]:
     """The entries that let the app find a newer version and check that it is ours."""
     return {FEED_KEY: feed_url, PUBLIC_KEY: key, AUTOMATIC_KEY: True}

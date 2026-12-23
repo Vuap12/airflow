@@ -25,7 +25,7 @@ from tools.packaging.signing import (
     APP_BUNDLE, CODESIGN, IDENTITY_FILE, app_build_command, app_signing_command, local_signing_command as local_signing_command,
     signing_identity, updater_signing_commands, verifying_command,
 )
-from tools.packaging.updates import public_key, update_settings
+from tools.packaging.updates import build_number, public_key, update_settings
 from tools.packaging.usage_strings import USAGE_STRINGS, USAGE_STRINGS_ES
 
 APP_NAME = "Airflow.app"
@@ -100,7 +100,7 @@ def write_info_plist(plist_path: str, release: str, setup_url: str, updates: Map
     with open(plist_path, "rb") as file:
         info = plistlib.load(file)
     info["CFBundleShortVersionString"] = release
-    info["CFBundleVersion"] = release
+    info["CFBundleVersion"] = build_number(release)
     info[SETUP_URL_KEY] = setup_url
     info.update(USAGE_STRINGS)
     info.update(updates or {})

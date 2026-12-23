@@ -91,14 +91,17 @@ def gh_repository(run: Callable[..., subprocess.CompletedProcess] = subprocess.r
 
 def gh_plan(tag: str, archives: Sequence[str],
             run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> list[list[str]]:
-    """Every `gh` command a real run would make, in order: the release if missing, then the assets."""
-    commands = [] if gh_release_exists(tag, run=run) else [[GH, "release", "create", tag, "--prerelease"]]
-    return commands + [[GH, "release", "upload", tag, archive] for archive in archives]
+    """The `gh` commands of a real run: a new release is created whole, so that it can also be an immutable one."""
+    if gh_release_exists(tag, run=run):
+        return [[GH, "release", "upload", tag, archive] for archive in archives]
+
+    return [[GH, "release", "create", tag, "--prerelease", "--title", f"Models {tag}",
+             "--notes", "What Airflow downloads on its first run. It is not an installer.", *archives]]
 
 
 def publish(tag: str, archives: Sequence[str], is_dry_run: bool,
             run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> None:
-    """Print the plan for a dry run, else run it: create the release when missing, upload each asset."""
+    """Print the plan for a dry run, else run it: a new release with its assets, or the assets of one that exists."""
     for command in gh_plan(tag, archives, run):
         if is_dry_run:
             print(shlex.join(command))

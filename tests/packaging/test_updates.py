@@ -114,3 +114,19 @@ def test_a_release_without_an_update_key_is_refused(tmp_path: Path, capsys: pyte
 
     preflight.main(["--root", str(tmp_path)], {}, key_reader=lambda: KEY)
     assert "update-key.pub" not in capsys.readouterr().err
+
+
+def test_a_key_that_cannot_sign_is_told_without_showing_it(folder: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert _run(folder, FakeUpdateTools(is_key=False)) == 1
+
+    printed = "".join(capsys.readouterr())
+    assert "could not be signed" in printed and SECRET not in printed
+
+
+@pytest.mark.parametrize(("release", "number"), [
+    ("0.3.0", "0.3.0"), ("0.3.0-rc.1", "0.3.0rc.1"), ("0.3.0-rc-1", "0.3.0rc-1"),
+])
+def test_a_trial_version_is_written_so_that_the_updater_puts_it_before_the_final_one(
+    release: str, number: str
+) -> None:
+    assert updates.build_number(release) == number

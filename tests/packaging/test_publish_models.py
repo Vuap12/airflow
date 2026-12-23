@@ -120,8 +120,8 @@ def test_the_dry_run_prints_every_command_and_writes_nothing(tmp_path, capsys):
 
     printed = capsys.readouterr().out
     assert code == 0
-    assert "release create" in printed and "release upload" in printed
-    assert run.of_kind(publish_models.GH, "release", "upload") == []
+    assert "release create" in printed and "selector-" in printed and "stt-" in printed
+    assert run.of_kind(publish_models.GH, "release", "create") == []
     assert not release_file.exists()
 
 
@@ -131,9 +131,11 @@ def test_a_real_run_uploads_every_archive_and_writes_the_release_file(tmp_path):
 
     code = publish_models.main(["--tag", TAG], packer=fake_packer, run=run, release_file=str(release_file))
 
-    uploads = run.of_kind(publish_models.GH, "release", "upload")
-    assert code == 0 and len(uploads) == 2
-    assert len(run.of_kind(publish_models.GH, "release", "create")) == 1
+    created = run.of_kind(publish_models.GH, "release", "create")
+    assert code == 0 and len(created) == 1
+    assert "--prerelease" in created[0]
+    assert len([argument for argument in created[0] if argument.endswith(publish_models.ARCHIVE_SUFFIX)]) == 2
+    assert run.of_kind(publish_models.GH, "release", "upload") == []
 
     document = json.loads(release_file.read_text())
     assert document["tag"] == TAG

@@ -18,7 +18,8 @@ def write_feed(folder: Path, image: str, release: str) -> None:
 
 
 class FakeUpdateTools:
-    def __init__(self, is_pair: bool = True) -> None:
+    def __init__(self, is_pair: bool = True, is_key: bool = True) -> None:
+        self.is_key = is_key
         self.is_pair = is_pair
         self.commands: list[list[str]] = []
         self.inputs: list[str | None] = []
@@ -27,6 +28,8 @@ class FakeUpdateTools:
         self.commands.append(command)
         self.inputs.append(options.get("input"))
         if command[0] == str(appcast.SIGNER):
+            if not self.is_key:
+                return subprocess.CompletedProcess(command, 1, "", f"cannot read {options.get('input')}")
             return subprocess.CompletedProcess(command, 0, SIGNATURE + "\n", "")
 
         return subprocess.CompletedProcess(command, 0 if self.is_pair else 1, "", "")

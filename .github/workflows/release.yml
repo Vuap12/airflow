@@ -190,7 +190,7 @@ jobs:
     name: app
     needs: [version, preflight]
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 180 # Apple can hold the first images of a team for hours
     outputs:
       identity: ${{ steps.identity.outputs.identity }}
     env:

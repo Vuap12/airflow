@@ -28,7 +28,7 @@ ask() {
 
 ask_path() {
     given=$(ask "$1")
-    given=$(printf '%s' "$given" | sed -e "s/^['\"]//" -e "s/['\"]\$//" -e 's/\\ / /g' -e 's/ *$//')
+    given=$(printf '%s' "$given" | sed -e 's/ *$//' -e "s/^'\(.*\)'\$/\1/" -e 's/^"\(.*\)"$/\1/' -e 's/\\\(.\)/\1/g')
     case "$given" in [~]/*) given="$HOME/${given#??}" ;; esac
     printf '%s' "$given"
 }
@@ -76,12 +76,19 @@ echo
 echo "3 of 3. The key that signs updates; it is made now if this Mac has none, and stays in your Keychain"
 swift package --package-path clients/macos resolve >/dev/null
 generate=clients/macos/.build/artifacts/sparkle/Sparkle/bin/generate_keys
-"$generate" --account airflow >/dev/null
-"$generate" --account airflow -p > "$work/public"
-"$generate" --account airflow -x "$work/private" >/dev/null
+refused="the update key could not be read or saved; allow what the Keychain asks and run this again"
+published=tools/packaging/update-key.pub
+if [ -f "$published" ]; then
+    "$generate" --account airflow -p > "$work/public" 2>/dev/null || true
+    cmp -s "$work/public" "$published" || fail "this Mac does not have the key of $published, and with another one
+no installed copy would take an update. Bring the saved key first: $generate --account airflow -f FILE"
+fi
+"$generate" --account airflow >/dev/null || fail "$refused"
+"$generate" --account airflow -p > "$work/public" || fail "$refused"
+"$generate" --account airflow -x "$work/private" >/dev/null || fail "$refused"
 store SPARKLE_PRIVATE_KEY < "$work/private"
-cp "$work/public" tools/packaging/update-key.pub
-chmod 644 tools/packaging/update-key.pub
+cp "$work/public" "$published"
+chmod 644 "$published"
 
 echo
-echo "Ready. Commit tools/packaging/update-key.pub: it is public, and the app checks every update with it."
+echo "Ready. Commit $published: it is public, and the app checks every update with it."

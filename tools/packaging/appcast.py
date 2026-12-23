@@ -15,7 +15,7 @@ if not __package__:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from tools.packaging.release import ROOT, release_version
-from tools.packaging.updates import FEED_NAME, public_key
+from tools.packaging.updates import FEED_NAME, build_number, public_key
 
 NAMESPACE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
 MINIMUM_SYSTEM = "14.0"
@@ -47,7 +47,7 @@ def feed(update: Update) -> bytes:
     item = ElementTree.SubElement(channel, "item")
     ElementTree.SubElement(item, "title").text = f"Airflow {update.release}"
     ElementTree.SubElement(item, "pubDate").text = format_datetime(update.published)
-    ElementTree.SubElement(item, _named("version")).text = update.release
+    ElementTree.SubElement(item, _named("version")).text = build_number(update.release)
     ElementTree.SubElement(item, _named("shortVersionString")).text = update.release
     ElementTree.SubElement(item, _named("minimumSystemVersion")).text = MINIMUM_SYSTEM
     ElementTree.SubElement(item, "enclosure", {
@@ -69,7 +69,7 @@ def feed_problems(path: Path, image: Path, release: str) -> list[str]:
 
     address = enclosure.get("url", "")
     problems: list[str] = []
-    if items[0].findtext(_named("version")) != release:
+    if items[0].findtext(_named("version")) != build_number(release):
         problems.append(f"{FEED_NAME} is not for release {release}")
     if not address.startswith("https://") or not address.endswith(f"/v{release}/{image.name}"):
         problems.append(f"{FEED_NAME} does not point at {image.name} of release {release}")
@@ -81,12 +81,12 @@ def feed_problems(path: Path, image: Path, release: str) -> list[str]:
     return problems
 
 
-def sign(image: Path, private_key: str, runner: Runner) -> str:
-    """Sign the disk image; the key goes in by standard input, never in an argument or a file."""
+def sign(image: Path, private_key: str, runner: Runner) -> str | None:
+    """Sign the disk image; the key goes in by standard input, and a refusal is not printed, as it can hold it."""
     result = runner([str(SIGNER), "--ed-key-file", "-", "-p", str(image)],
-                    input=private_key, capture_output=True, text=True, check=True)
+                    input=private_key, capture_output=True, text=True)
 
-    return result.stdout.strip()
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
 def is_signed_for(key: str, signature: str, image: Path, runner: Runner) -> bool:
@@ -116,6 +116,9 @@ def main(argv: Sequence[str] | None = None, environment: Mapping[str, str] = os.
     folder = Path(arguments.folder)
     image = folder / f"Airflow-{arguments.release}.dmg"
     signature = sign(image, private_key, runner)
+    if not signature:
+        print(f"::error::the disk image could not be signed: {PRIVATE_KEY} is not an update key", file=sys.stderr)
+        return 1
     if not is_signed_for(key, signature, image, runner):
         print(f"::error::{PRIVATE_KEY} is not the pair of tools/packaging/update-key.pub", file=sys.stderr)
         return 1
