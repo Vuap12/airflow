@@ -91,7 +91,7 @@ export function Providers({ words }: { words: SettingsWords["providers"] }) {
       {list.map(([id, name]) => (
         <button key={id} type="button" aria-pressed={id === using} onClick={() => setUsing(id)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the static export has no image optimizer */}
-          <img src={`/models/${id}.webp`} alt="" width={18} height={18} data-ink={["openai", "groq", "xai", "ollama", "openrouter"].includes(id)} />
+          <img src={`/logos/${id}.webp`} alt="" width={18} height={18} data-ink={["openai", "groq", "xai", "ollama", "openrouter"].includes(id)} />
           <span>{name}</span>
           <Pill tone={id === using ? "using" : "quiet"}>{id === using ? words.using : idle}</Pill>
         </button>

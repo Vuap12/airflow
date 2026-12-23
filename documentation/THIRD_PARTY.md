@@ -92,7 +92,7 @@ when looking is enabled, a screenshot. See [PRIVACY.md](PRIVACY.md) for details.
 - The Apple and Linux marks in `site/lib/marks.ts` come from Simple Icons, CC0 1.0. They name the
   systems that Airflow runs on and remain trademarks of their owners.
   <https://github.com/simple-icons/simple-icons>
-- The model logos in `site/public/models/` are the provider logos listed below, made smaller.
+- The model logos in `site/public/logos/` are the provider logos listed below, made smaller.
 
 ## Assets in the macOS client
 

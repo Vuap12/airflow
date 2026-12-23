@@ -21,7 +21,7 @@ const MODEL_NAMES = { deepseek: "DeepSeek V4.1 Flash", mistral: "Mistral 5 Flash
 
 function ModelLogo({ model }: { model: keyof typeof MODEL_NAMES }) {
   // eslint-disable-next-line @next/next/no-img-element -- the static export has no image optimizer
-  return <img src={`/models/${model}.webp`} alt="" width={16} height={16} />;
+  return <img src={`/logos/${model}.webp`} alt="" width={16} height={16} />;
 }
 
 export function Benchmarks({ lang }: { lang: Lang }) {
