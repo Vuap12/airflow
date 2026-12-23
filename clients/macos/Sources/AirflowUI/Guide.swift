@@ -43,6 +43,8 @@ import Observation
     package var launchAtLogin = false
     public var updates: (any AppUpdates)?
     package var isUpdatingItself = false
+    /// The version an update window is waiting with, until the person looks at it.
+    public var newerVersion: String?
     package var canPractice: Bool { !status.isReady || status.state == .stopped }
     package var nativeGranted: Bool { microphone && accessibility && inputMonitoring }
     /// Whether requests run at once or wait for approval.

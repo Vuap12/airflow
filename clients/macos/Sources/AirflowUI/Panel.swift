@@ -54,6 +54,7 @@ package struct Panel: View {
         return VStack(alignment: .leading, spacing: PanelDesign.gap) {
             PanelPermissions(guide: guide)
             PanelHeader(subtitle: PanelLines(guide: guide).subtitle(for: phase), toggle: toggle(for: phase))
+            PanelUpdate(guide: guide)
             content(for: phase)
             PanelFooter(strings: guide.strings, settings: { guide.showSettings?() },
                         setup: { guide.showTour?() }, quit: { guide.quit?() })

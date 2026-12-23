@@ -106,6 +106,17 @@ public actor CoreSession {
         dismissPending()
         await send(.quit)
     }
+    /// Request graceful exit and wait until the core is gone, or for as long as it is given.
+    public func quit(waitingAtMost limit: Duration) async {
+        let snapshots = updates()
+        await quit()
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { for await _ in snapshots {} }
+            group.addTask { try? await Task.sleep(for: limit) }
+            await group.next()
+            group.cancelAll()
+        }
+    }
 
     /// Clears the matching request and replies only before its deadline.
     public func answer(confirmation id: String, accept: Bool) async {

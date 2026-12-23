@@ -374,3 +374,32 @@ private func readyLine() throws -> Data {
     try "name: Ana".write(to: current.appending(path: "me.yaml"), atomically: true, encoding: .utf8)
     #expect(CoreLocator.profile(home).path.hasSuffix("Airflow/me.yaml"))
 }
+
+@Test func quittingForAnUpdateWaitsForTheCoreToEnd() async {
+    let transport = MemoryTransport()
+    let session = CoreSession(transport: transport)
+    await session.connect()
+    let clock = ContinuousClock()
+    let started = clock.now
+    Task {
+        try? await Task.sleep(for: .milliseconds(200))
+        transport.receive(Data(#"{"v":1,"type":"bye"}"#.utf8))
+    }
+
+    await session.quit(waitingAtMost: .seconds(20))
+
+    let waited = started.duration(to: clock.now)
+    #expect(waited >= .milliseconds(150) && waited < .seconds(10))
+    #expect(await session.status.state == .stopped)
+}
+
+@Test func quittingForAnUpdateDoesNotWaitForeverForACoreThatStays() async {
+    let session = CoreSession(transport: MemoryTransport())
+    await session.connect()
+    let clock = ContinuousClock()
+    let started = clock.now
+
+    await session.quit(waitingAtMost: .milliseconds(100))
+
+    #expect(started.duration(to: clock.now) < .seconds(10))
+}

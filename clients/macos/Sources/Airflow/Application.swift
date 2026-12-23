@@ -87,8 +87,11 @@ import SwiftUI
         progress()
     }
 
+    private static let coreEndsWithin: Duration = .seconds(5)
+
     private func prepareUpdates() {
-        updater = Updater(info: Bundle.main.infoDictionary) { [weak self] in await self?.session?.quit() }
+        updater = Updater(info: Bundle.main.infoDictionary, tell: { [weak self] in self?.guide.newerVersion = $0 },
+                          stopCore: { [weak self] in await self?.session?.quit(waitingAtMost: Self.coreEndsWithin) })
         guide.updates = updater
         guide.isUpdatingItself = updater?.isAutomatic ?? false
     }
