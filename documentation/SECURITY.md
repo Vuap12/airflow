@@ -206,5 +206,5 @@ allows, which can be attributed to the terminal or app that launched it, and the
 stop guards still decide whether a particular action runs. A stop cannot reverse a completed action.
 
 There is no telemetry. Security tests are in `tests/`; the historical static audit and later
-decisions are in [AUDIT.md](AUDIT.md) and [DECISIONS.md](DECISIONS.md). See [PRIVACY.md](PRIVACY.md)
+decisions are in [AUDIT.md](archive/AUDIT.md) and [DECISIONS.md](DECISIONS.md). See [PRIVACY.md](PRIVACY.md)
 for data flows and logging.

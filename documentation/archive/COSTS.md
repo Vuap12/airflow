@@ -25,5 +25,5 @@ Cloud calls made by the runtime and `training.generate` record their costs in th
 GPU amounts in the table come from the provider account balance rather than hourly rate times
 elapsed time, so they can differ from an estimate based on the listed rate and duration.
 
-See [BENCHMARKS.md](BENCHMARKS.md) for benchmark methodology, [AUDIT.md](AUDIT.md) for the code
-audit, and [INTELLIGENCE.md](INTELLIGENCE.md) for the user-facing monthly API budget.
+See [BENCHMARKS.md](../BENCHMARKS.md) for benchmark methodology, [AUDIT.md](AUDIT.md) for the code
+audit, and [INTELLIGENCE.md](../INTELLIGENCE.md) for the user-facing monthly API budget.

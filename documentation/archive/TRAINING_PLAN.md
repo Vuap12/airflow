@@ -9,7 +9,7 @@ Mac. Estimates are labeled as such.
 A single small model that receives words as they are spoken, the screen, and the result of its own
 actions, and in one pass, without generating text, outputs: not yet, cancel, or an action with its
 coordinates, key, or scroll amount. This is the design described by the third-party prototype in
-section 12 of [RESEARCH.md](RESEARCH.md). In Airflow it would enter first as one stage of the
+section 12 of [RESEARCH.md](../RESEARCH.md). In Airflow it would enter first as one stage of the
 cascade (the "local eye" for clicks, drags and sliders on drawn elements), not as a replacement for
 rules.
 
@@ -91,8 +91,8 @@ User recordings remain evaluation-only.
 
 On an M3 Pro with 36 GB, using `LiquidAI/d1-2B-MLX-4bit` (1.35 GB) and `mlx-vlm` 0.8.5 in a
 separate environment. The historical scripts as run are archived as `.py.txt` transcripts in
-[documentation/benchmarks/2026-12-18/d1/](benchmarks/2026-12-18/d1/); see its
-[README](benchmarks/2026-12-18/d1/README.md). They are not an active benchmark or safe to run.
+[documentation/benchmarks/2026-12-18/d1/](../benchmarks/2026-12-18/d1); see its
+[README](../benchmarks/2026-12-18/d1/README.md). They are not an active benchmark or safe to run.
 Screenshots were not saved in the repository.
 
 **Pointing.** 179 named controls in 11 real windows (Calculator, Settings, Finder, TextEdit, Maps,
@@ -191,7 +191,7 @@ model code to be imported.
 
 - **Pointing, most likely:** high accuracy on generated pages and on apps whose accessibility
   reading was used for training, because that is what the model saw. Published small models report
-  89% to 95% on ScreenSpot-v2 (section 10 of [RESEARCH.md](RESEARCH.md)); much less on
+  89% to 95% on ScreenSpot-v2 (section 10 of [RESEARCH.md](../RESEARCH.md)); much less on
   ScreenSpot-Pro. A click that needs an image would drop from 0.7 to 1.2 s (cloud) to 150 to 400 ms,
   without the image leaving the Mac.
 - **What it would fix:** drags, sliders and drawn menus, which fail today; with a closed loop, tasks

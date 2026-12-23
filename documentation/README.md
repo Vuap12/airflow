@@ -27,7 +27,7 @@ Start with [contributing](CONTRIBUTING.md), the [engineering standard](CODE.md) 
 - Check how the core talks to a client in the [protocol](PROTOCOL.md).
 - Read the [design decisions](DECISIONS.md) before changing behavior.
 - [Add a language](ADDING_A_LANGUAGE.md) or review [platform boundaries](PORTING.md).
-- Check the [roadmap](ROADMAP.md), [known issues](BUGS.md) and [deferred work](LATER.md).
+- Check the [roadmap](ROADMAP.md), [known issues](BUGS.md) and [deferred work](ROADMAP.md#deferred-ideas).
 
 ## Verify a change
 
@@ -54,10 +54,10 @@ Review the [third-party notices](THIRD_PARTY.md) and [changelog](CHANGELOG.md) b
 See the [onboarding assets](../media/onboarding/README.md) for the first-run flow,
 the [sight fixtures](../benchmark/sight/README.md) for canvas-based tasks and
 [remote training](../training/remote/README.md) for the optional training environment.
-The [cost log](COSTS.md) records spending on experiments up to 17 December 2026.
 
 ## Historical records
 
-The [December 2026 baseline](NEXT.md), [audit](AUDIT.md), [research](RESEARCH.md) and
-[performance experiments](PERFORMANCE_RESEARCH.md) describe specific revisions or measurements.
-The [training plan](TRAINING_PLAN.md) describes proposed experiments.
+The [December 2026 baseline](archive/NEXT.md), [audit](archive/AUDIT.md), [research](RESEARCH.md) and
+[performance experiments](archive/PERFORMANCE_RESEARCH.md) describe specific revisions or measurements.
+The [training plan](archive/TRAINING_PLAN.md) describes proposed experiments, and the
+[cost log](archive/COSTS.md) records spending on them up to 17 December 2026.

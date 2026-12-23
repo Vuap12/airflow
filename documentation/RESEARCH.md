@@ -3,7 +3,7 @@
 Research notes behind Airflow's design. Measurements were taken on an Apple M3 Pro with 36 GB
 and macOS 26.3.1 unless stated. Dates mark when a finding was recorded; external claims that were
 not reproduced here are marked as such. Current decisions are in [DECISIONS.md](DECISIONS.md),
-benchmarks in [BENCHMARKS.md](BENCHMARKS.md) and [PERFORMANCE_RESEARCH.md](PERFORMANCE_RESEARCH.md),
+benchmarks in [BENCHMARKS.md](BENCHMARKS.md) and [PERFORMANCE_RESEARCH.md](archive/PERFORMANCE_RESEARCH.md),
 and third-party notices in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 Key findings:
@@ -96,7 +96,7 @@ Five commands spoken by system voices (three Spanish, two English), 80 ms chunks
 
 These are five synthetic utterances used to pick a starting model, not a benchmark. Later
 measurements of 8-bit Parakeet, non-Latin token masking and the second hearing are in
-[PERFORMANCE_RESEARCH.md](PERFORMANCE_RESEARCH.md) and [DECISIONS.md](DECISIONS.md).
+[PERFORMANCE_RESEARCH.md](archive/PERFORMANCE_RESEARCH.md) and [DECISIONS.md](DECISIONS.md).
 
 ## 4. Local brain and candidate models
 
@@ -126,7 +126,7 @@ this Mac remains unmeasured.
 
 ## 6. Cost estimate
 
-Planning estimate from 2026-12-16, not a quote. Actual spending is logged in [COSTS.md](COSTS.md).
+Planning estimate from 2026-12-16, not a quote. Actual spending is logged in [COSTS.md](archive/COSTS.md).
 
 | Item | Basis | Estimate |
 |---|---|---:|
@@ -172,7 +172,7 @@ the speech model without executing anything:
   bottleneck is speech recognition, not the rules.
 
 One speaker is not a benchmark; these numbers describe that voice. Later speech measurements on
-the recordings are in [PERFORMANCE_RESEARCH.md](PERFORMANCE_RESEARCH.md).
+the recordings are in [PERFORMANCE_RESEARCH.md](archive/PERFORMANCE_RESEARCH.md).
 
 ## 9. Trained action selector (2026-12-16)
 
@@ -352,7 +352,7 @@ allowlist is cheap to add and is not built yet.
      the whole name, cancels if unverified, and uses `AXConfirm` or `AXCancel` when advertised.
      It never retries as key events.
    - **Open:** general background `type`, `return` and `escape` through accessibility for any
-     focused element, and a measured table of what each app allows ([NEXT.md](NEXT.md)). A mouse
+     focused element, and a measured table of what each app allows ([NEXT.md](archive/NEXT.md)). A mouse
      event carrying a window number is not adopted: clicking by coordinates in a window that is
      not in front is what the project refuses today.
 5. **Two voice-loop improvements (future work).**

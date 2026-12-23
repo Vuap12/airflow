@@ -1,18 +1,20 @@
 # Airflow status snapshot (18 December 2026)
 
-These historical measurements, open issues and evaluation notes describe the project on
-18 December 2026. Later changes can affect every result. Use the [roadmap](ROADMAP.md) for
-priorities and the [validation checklist](VALIDATION.md) before publishing new measurements.
+> Historical. Since 21 December 2026 `planner_conversation` ships `false`; see [DECISIONS.md](../DECISIONS.md).
 
-See the [changelog](CHANGELOG.md) for changes since this snapshot.
+These historical measurements, open issues and evaluation notes describe the project on
+18 December 2026. Later changes can affect every result. Use the [roadmap](../ROADMAP.md) for
+priorities and the [validation checklist](../VALIDATION.md) before publishing new measurements.
+
+See the [changelog](../CHANGELOG.md) for changes since this snapshot.
 
 ## Baseline measurements
 
 Measured on 18 December 2026 on an M3 Pro with Chrome as the default browser, outside full screen,
 using one Spanish voice for the spoken command set unless noted. Rows marked typed or synthetic
 voice did not use live human speech; the repeat run stopped on a scripted stop signal. Documented
-measurements appear in [CHANGELOG.md](CHANGELOG.md), [ROADMAP.md](ROADMAP.md),
-[RESEARCH.md](RESEARCH.md) and [DECISIONS.md](DECISIONS.md).
+measurements appear in [CHANGELOG.md](../CHANGELOG.md), [ROADMAP.md](../ROADMAP.md),
+[RESEARCH.md](../RESEARCH.md) and [DECISIONS.md](../DECISIONS.md).
 
 | Battery | Result | Time |
 |---|---|---|
@@ -33,12 +35,12 @@ tasks on identical code. These numbers are a baseline, not release evidence.
 ## Fixes awaiting live verification
 
 As of 18 December 2026, these fixes had automated checks using fakes and simulated windows, not a
-live run. Live verification on the real Mac is covered by [VALIDATION.md](VALIDATION.md).
+live run. Live verification on the real Mac is covered by [VALIDATION.md](../VALIDATION.md).
 
 1. **Busy control** (`runtime/session.py: _once_it_answers`): after pressing a control that becomes
    disabled, the next read waits for it to return. The reported failure was a counter that reached
    13 instead of 12. Fixture: `benchmark/sight/local/counter.html`, described in
-   [BENCHMARKS.md](BENCHMARKS.md).
+   [BENCHMARKS.md](../BENCHMARKS.md).
 2. **Enter judged by the control that has keyboard focus** (`runtime/executor.py: _with_the_focus`).
    Covered cases: `ui-menu-button` and `ui-combobox-select-only`.
 3. **Selected tab and checked checkbox in the planner's list** (`runtime/controls.py: is_on`,
@@ -56,19 +58,19 @@ live run. Live verification on the real Mac is covered by [VALIDATION.md](VALIDA
 | Area | Implemented in this tree | Evidence still required |
 |---|---|---|
 | Selection and safety | Selection and destination checks, emergency guard health, negation handling, confirmation tests. | Verify intervention, double Escape, denied actions and false prompts on the installed app. |
-| Privacy and pictures | Consent copy, exact window capture, a picture on every turn with `look.strict` off, and a picture allowance that follows the round budget. | Check permission revocation and tab switches in a real browser. A stalled request cannot enable pictures. Cloud access and pictures remain separate choices. A picture, custom system instruction or conversation history cannot move to a backup account on quota failure ([INTELLIGENCE.md](INTELLIGENCE.md)). |
+| Privacy and pictures | Consent copy, exact window capture, a picture on every turn with `look.strict` off, and a picture allowance that follows the round budget. | Check permission revocation and tab switches in a real browser. A stalled request cannot enable pictures. Cloud access and pictures remain separate choices. A picture, custom system instruction or conversation history cannot move to a backup account on quota failure ([INTELLIGENCE.md](../INTELLIGENCE.md)). |
 | Progress and long tasks | Observe effects and goals, stop cycles, bound time and cost, report progress and repetitions. Progress checks distinguish ineffective actions from a new window, document creation or visible content change. | Validate delayed results, repeated actions, cancellation and partial results. Check consecutive long phases, double Escape, cancellation during a prompt and confirmation on unknown destructive targets. |
 | Answers and input | Written answers shown in the overlay, visible controls, active keyboard layout, fullscreen guard, vocabulary and scoped references. Enter can proceed in a verified search combo box; sensitive and ambiguous cases still confirm. Name corrections use visible evidence and avoid ambiguous matches. | Try the installed overlay, several layouts, ambiguous names, partial speech, bilingual speech, recipients and dictation. Count unnecessary prompts and missed risks on real forms. Confirm text responses appear in the overlay without speech. |
 | Evidence and drafts | Screen evidence, separate advice from actions and protect draft comments. | Check unsupported answers, rejected guesses and posting consent on real pages. |
 | Controls, drawn targets and list progress | Runtime checks changes in fields, menus, choices and numeric controls. Drawn targets use geometry and orientation checks for boards and sliders. List progress tracks distinct visible labels and forward scrolling. | Verify controls in native apps and web pages. Test rotated boards, scaling, ambiguous labels, delayed loads and duplicate labels, which can represent different rows. |
 | Plan memory | Policy version 2 checks the originating app, place, allowed actions and a 30-day lifetime; older entries are ignored. | Measure useful reuse and false matches across apps. |
-| Accessibility and background | Additional accessibility roles, drag and installation safeguards, visual grounding and background editing. Background actions check per-app support and focus handoff. | Repeat app-specific workflows including menu, date, TextEdit, board, Finder and Chrome cases. Support depends on exposed controls and observable results. Repeat [BACKGROUND_TESTING.md](BACKGROUND_TESTING.md) in both app orders. |
-| Planner routing | The default OpenRouter planner (DeepSeek V4.1 Flash) switches once to DeepSeek V4 Pro after two ineffective steps or a loop; picture turns keep the existing model. | Compare candidate models ([COMPARISON.md](COMPARISON.md)) on completion and cost before settling the fallback. Strategy experiments are described in [BENCHMARKS.md](BENCHMARKS.md). |
+| Accessibility and background | Additional accessibility roles, drag and installation safeguards, visual grounding and background editing. Background actions check per-app support and focus handoff. | Repeat app-specific workflows including menu, date, TextEdit, board, Finder and Chrome cases. Support depends on exposed controls and observable results. Repeat [BACKGROUND_TESTING.md](../BACKGROUND_TESTING.md) in both app orders. |
+| Planner routing | The default OpenRouter planner (DeepSeek V4.1 Flash) switches once to DeepSeek V4 Pro after two ineffective steps or a loop; picture turns keep the existing model. | Compare candidate models ([COMPARISON.md](../COMPARISON.md)) on completion and cost before settling the fallback. Strategy experiments are described in [BENCHMARKS.md](../BENCHMARKS.md). |
 | Planner conversations | Each supported task keeps a bounded conversation with screen changes (`planner_conversation: true`); incompatible planners get one message per round. One replay against the provider had 96% of tokens served from its cache and gave the same reply, lowering cost but not latency. | Compare token use, task success and latency with full prompts. Keep the existing time and cost ceilings until comparison runs justify a change. |
 | Local selector | Local selection starts on partial speech (`draft.local: true`); only a ready result that still matches the words and screen is reused, at most two questions per utterance. Cloud draft planning remains off (`draft.enabled: false`); sight drafts remain on (`draft.sight: true`). | Measure reuse and latency with real speech and corrections. |
-| Local lessons | [LESSONS.md](LESSONS.md) maps failure codes to synthetic regression cases; collection defaults to off. | Check consent, deletion and export in the installed service. |
-| Memory policy | [MEMORY.md](MEMORY.md) limits optional local models by physical memory tier. | Measure startup and peak resident memory on 16 GiB first, then 8 GiB with a running process. Simulating a tier verifies policy only. |
-| Validation and release | Seeded fixtures ([BENCHMARKS.md](BENCHMARKS.md)), outcome comparisons and an owner checklist ([VALIDATION.md](VALIDATION.md)); release preflight (`tools/packaging/preflight.py`) and repository/release-list checks (`tools/packaging/version.py`). Owner notes reported 40 synthetic bilingual tasks reserved outside the repository. | Restore CI billing, run the platform jobs, collect 30 to 50 independently written holdout tasks and repeat the live suites three times. Generated variants and the 40 reserved cases cannot substitute for independently written tasks; keep those cases out of tuning. `python -m benchmark.batteries` is plan-only unless `--execute` is passed; live execution runs on the Mac; keep preapproved tasks separate. Release ([RELEASING.md](RELEASING.md)) needs verified current archives and manifest, signing credentials, notarization and a clean install/update check. |
+| Local lessons | [LESSONS.md](../LESSONS.md) maps failure codes to synthetic regression cases; collection defaults to off. | Check consent, deletion and export in the installed service. |
+| Memory policy | [MEMORY.md](../MEMORY.md) limits optional local models by physical memory tier. | Measure startup and peak resident memory on 16 GiB first, then 8 GiB with a running process. Simulating a tier verifies policy only. |
+| Validation and release | Seeded fixtures ([BENCHMARKS.md](../BENCHMARKS.md)), outcome comparisons and an owner checklist ([VALIDATION.md](../VALIDATION.md)); release preflight (`tools/packaging/preflight.py`) and repository/release-list checks (`tools/packaging/version.py`). Owner notes reported 40 synthetic bilingual tasks reserved outside the repository. | Restore CI billing, run the platform jobs, collect 30 to 50 independently written holdout tasks and repeat the live suites three times. Generated variants and the 40 reserved cases cannot substitute for independently written tasks; keep those cases out of tuning. `python -m benchmark.batteries` is plan-only unless `--execute` is passed; live execution runs on the Mac; keep preapproved tasks separate. Release ([RELEASING.md](../RELEASING.md)) needs verified current archives and manifest, signing credentials, notarization and a clean install/update check. |
 
 ## Known failures
 
@@ -87,14 +89,14 @@ app when this snapshot was written.
   from an image. It did not recur after later fixes.
 - **Voice**: proper nouns are misheard; 10.5% of words were wrong in the 50 commands.
 
-See [BUGS.md](BUGS.md) and its [regression matrix](BUGS.md#regression-coverage) for the reported
+See [BUGS.md](../BUGS.md) and its [regression matrix](../BUGS.md#regression-coverage) for the reported
 issues and the automated checks that cover them.
 
 ## Release blockers and measurement caveats
 
 - **Privacy copy**: the shipped default is `cloud_sees: content`, so the planner is shown the
   window title, rows, nonsecure field values and up to 25 visible texts, not
-  only control names. README and landing copy should match [PRIVACY.md](PRIVACY.md).
+  only control names. README and landing copy should match [PRIVACY.md](../PRIVACY.md).
 - **Tasks adjusted to measure what the product can do**: reviewers should judge these choices.
   Three background browser tasks accept one step to the front (`needs_front`) because Chrome brings
   itself forward; two calculator tasks say "en la calculadora"; the Grace Hopper search asserts a
@@ -103,10 +105,10 @@ issues and the automated checks that cover them.
 - **Installation**: the signed release was recorded as blocked by CI billing (owner report), five
   signing secrets, and `publish_models.py` publishing the current model assets.
   `tools/packaging/preflight.py` requires all five secrets and `data/models.release.json`, which is
-  absent from this checkout ([RELEASING.md](RELEASING.md)). This was the largest gap to a real
+  absent from this checkout ([RELEASING.md](../RELEASING.md)). This was the largest gap to a real
   product.
 - **Size**: `runtime/live.py`, `runtime/session.py`
-  and `runtime/executor.py` exceed the 300-line cap in [CODE.md](CODE.md) and remain in the size
+  and `runtime/executor.py` exceed the 300-line cap in [CODE.md](../CODE.md) and remain in the size
   baseline (`tools/checks/sizes.json`).
 
 ## Recorded decisions and open questions (18 December 2026)
@@ -115,13 +117,13 @@ Decisions recorded as of that date:
 
 - Everything must run on a 16 GB Mac and, if possible, an 8 GB one. No large local model is loaded.
   The baseline app used 4.9 GB at startup and 7.3 GB with the third hearing (Whisper), recorded in
-  [LATER.md](LATER.md); the local pointer (UI-Venus-1.5-2B) adds unmeasured memory. Later on
-  18 December, [CHANGELOG.md](CHANGELOG.md) recorded 2200 MB at startup after the prefilter and MLX
-  reserve changes. Current policy is in [MEMORY.md](MEMORY.md).
+  [ROADMAP.md](../ROADMAP.md); the local pointer (UI-Venus-1.5-2B) adds unmeasured memory. Later on
+  18 December, [CHANGELOG.md](../CHANGELOG.md) recorded 2200 MB at startup after the prefilter and MLX
+  reserve changes. Current policy is in [MEMORY.md](../MEMORY.md).
 - Answers are shown in the overlay. A later change added a host `Voice` capability and a
   reply-reading policy (`runtime/host/speech.py`, `runtime/speak.py`); the live conversation plays
   the model's audio, and the command loop speaks its answers (`runtime/announcing.py`)
-  ([DECISIONS.md](DECISIONS.md), 19 December 2026, superseded).
+  ([DECISIONS.md](../DECISIONS.md), 19 December 2026, superseded).
 - More voices and more Macs are not current priorities.
 - Installation and live validation are owner-run on the real Mac.
 
@@ -129,8 +131,8 @@ Open questions recorded on that date:
 
 - **Model for hard tasks**: measure cost and accuracy of two or three candidates on the interface
   and vision batteries before choosing. Routing choices, the recovery model and strategy
-  experiments are documented in [INTELLIGENCE.md](INTELLIGENCE.md), [BENCHMARKS.md](BENCHMARKS.md)
-  and [COMPARISON.md](COMPARISON.md).
+  experiments are documented in [INTELLIGENCE.md](../INTELLIGENCE.md), [BENCHMARKS.md](../BENCHMARKS.md)
+  and [COMPARISON.md](../COMPARISON.md).
 - **Per-task cap**: desired cents and seconds beyond the current `data/fast.yaml` ceilings (16
   rounds for ordinary tasks; long tasks up to 300 rounds and 1800 s; US$10.00 per request, changed
   in the client's Settings > Behavior).
@@ -149,7 +151,7 @@ In order of impact as recorded:
    changed or what changed, detects cycles of period 1 to 3, rejects `done` after an ineffective
    step, and switches the default OpenRouter planner to a stronger model after two ineffective steps
    or a loop. This logic still needed live measurement on interfaces, vision and chess, and the
-   fallback model and cost needed comparison. Details in [RESEARCH.md](RESEARCH.md) section 14.
+   fallback model and cost needed comparison. Details in [RESEARCH.md](../RESEARCH.md) section 14.
 3. **Long tasks beyond the counter**: turns, waiting, stop limits and step reporting exist in the
    runtime, protocol and client. Visible progress in the installed client, spoken stop and a long
    task other than a counter, such as traversing a list or filling several rows, were still
@@ -157,16 +159,16 @@ In order of impact as recorded:
 4. **Voice and vision**: correct misheard proper nouns against what is on screen and the search
    response before verification. Local reading of drawn words took 65 ms on a 1512 x 784 point
    surface, and a live click on the drawn buttons page came 124 ms after the instruction median
-   (minimum 115 ms) with nothing leaving the Mac ([DECISIONS.md](DECISIONS.md), 17 December 2026),
+   (minimum 115 ms) with nothing leaving the Mac ([DECISIONS.md](../DECISIONS.md), 17 December 2026),
    so it could stay on by default; sending pictures to the planner needs the separate privacy
    decision above.
 5. **Fewer unnecessary confirmations**: how many confirmations each task requests needed measuring.
    Enter in a page field that is not a form still always asks.
 6. **Measured background support per app**: apps behave differently (Chrome brings itself forward,
    Finder does not take keys). Support should extend the measured capability table instead of being
-   assumed; see [BACKGROUND_TESTING.md](BACKGROUND_TESTING.md).
+   assumed; see [BACKGROUND_TESTING.md](../BACKGROUND_TESTING.md).
 7. **Platforms**: Windows and Linux are deferred; the Python core and protocol already allow porting
-   ([PORTING.md](PORTING.md)).
+   ([PORTING.md](../PORTING.md)).
 
 ## Recorded time-saving opportunities
 
@@ -195,7 +197,7 @@ that way does not show the product improved on what was not tested.
    with apps, sites and random data, with each sentence said several ways. Each run uses and reports
    a new seed so it can be repeated. `benchmark/tasks.py` validates and runs any YAML;
    `benchmark/generate.py` with `data/eval/generator.yaml` produces deterministic sets for six
-   goals, described in [BENCHMARKS.md](BENCHMARKS.md). Keep holdout files and reports outside the
+   goals, described in [BENCHMARKS.md](../BENCHMARKS.md). Keep holdout files and reports outside the
    repository.
 3. **The same task said five ways** must end in the same state. This measures the rules and the
    local model against phrasings nobody wrote for them.

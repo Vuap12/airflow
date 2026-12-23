@@ -32,34 +32,41 @@ The benchmarks in the table use simulated inputs. Running live benchmarks is a s
 
 ## Python inventory
 
-Counts from pytest collection on 2026-12-20. Each parameter combination has its own case.
-The initial 13,901 cases in 685 files became 13,780 in 688 files. Comparing full pytest node IDs
-gives 174 removed and 53 added, including renames. The net decrease is 121. Removed cases
-mainly enforced particular profile wording, fixed word lists, board coordinates and risk
-exceptions tied to app identities. Coverage now includes visible fields, arbitrary surfaces,
-destination changes and direct execution. Dialog tests cover the optional review mode.
+Counts from pytest collection on 2026-12-23: 25,334 cases in 1442 files. Each parameter
+combination has its own case. Dialog tests cover the optional review mode.
 
 | Folder under [tests](../tests) | Cases | Files | What a failure points to |
 |---|---:|---:|---|
-| [accessibility](../tests/accessibility) | 406 | 30 | Reading controls, focus, windows and menus |
-| [actions](../tests/actions) | 1,219 | 40 | Keyboard, text, clipboard, pointer and drag operations |
-| [benchmarks](../tests/benchmarks) | 1,651 | 54 | Simulated tasks, expected results and scoring |
-| [commands](../tests/commands) | 776 | 49 | Partial speech, command ordering, cancellation and replay |
-| [host](../tests/host) | 26 | 1 | Platform interfaces and their fakes |
-| [inference](../tests/inference) | 199 | 20 | Local model inputs, selection and inference adapters |
-| [packaging](../tests/packaging) | 743 | 43 | Build manifests, distribution and installation |
-| [planning](../tests/planning) | 1,641 | 84 | Sessions, evidence, progress and completion |
-| [privacy](../tests/privacy) | 861 | 51 | Redaction, cloud boundaries, sensitive fields and captures |
-| [protocol](../tests/protocol) | 350 | 11 | Messages between the core and the client |
-| [providers](../tests/providers) | 371 | 24 | Planner adapters, responses and errors |
-| [routing](../tests/routing) | 2,616 | 66 | Spoken commands, languages, search and app resolution |
-| [safety](../tests/safety) | 750 | 45 | Risk classification, execution policy, stop and stale targets |
-| [support](../tests/support) | 32 | 5 | Shared test fixtures and helpers |
-| [system](../tests/system) | 513 | 38 | Startup, configuration, service and local server |
+| [accessibility](../tests/accessibility) | 642 | 53 | Reading controls, focus, windows and menus |
+| [actions](../tests/actions) | 2,410 | 135 | Keyboard, text, clipboard, pointer and drag operations |
+| [aiming](../tests/aiming) | 78 | 5 | Aiming at a point and clearing a board |
+| [benchmarks](../tests/benchmarks) | 2,178 | 79 | Simulated tasks, expected results and scoring |
+| [closer](../tests/closer) | 51 | 4 | The part of a picture the planner asked to see larger |
+| [commands](../tests/commands) | 1,135 | 80 | Partial speech, command ordering, cancellation and replay |
+| [files](../tests/files) | 154 | 7 | Work on the person's files by path |
+| [host](../tests/host) | 85 | 8 | Platform interfaces and their fakes |
+| [inference](../tests/inference) | 523 | 23 | Local model inputs, selection and inference adapters |
+| [judge](../tests/judge) | 118 | 11 | Questions to the judge and its local fallback |
+| [moving](../tests/moving) | 228 | 18 | Lines prepared for things that move or show up |
+| [packaging](../tests/packaging) | 789 | 46 | Build manifests, distribution and installation |
+| [placing](../tests/placing) | 74 | 5 | Placing pieces that fall |
+| [planning](../tests/planning) | 3,978 | 252 | Sessions, evidence, progress and completion |
+| [privacy](../tests/privacy) | 809 | 50 | Redaction, cloud boundaries, sensitive fields and captures |
+| [protocol](../tests/protocol) | 795 | 47 | Messages between the core and the client |
+| [providers](../tests/providers) | 906 | 49 | Planner adapters, responses and errors |
+| [reacting](../tests/reacting) | 145 | 6 | Clicking what shows up or changes color |
+| [realtime](../tests/realtime) | 640 | 69 | The live conversation, its tools and interruptions |
+| [routing](../tests/routing) | 3,817 | 104 | Spoken commands, languages, search and app resolution |
+| [safety](../tests/safety) | 880 | 53 | Risk classification, execution policy, stop and stale targets |
+| [steering](../tests/steering) | 41 | 5 | Routes and keys for what moves by itself |
+| [support](../tests/support) | 31 | 6 | Shared test fixtures and helpers |
+| [system](../tests/system) | 639 | 59 | Startup, configuration, service and local server |
 | [training](../tests/training) | 65 | 6 | Dataset preparation and training utilities |
-| [transcription](../tests/transcription) | 557 | 42 | Speech recognition, vocabulary, names and corrections |
-| [vision](../tests/vision) | 614 | 38 | Screen text, image boundaries, visible targets and coordinates |
-| [voice](../tests/voice) | 390 | 41 | Audio processing, activation and listening |
+| [transcription](../tests/transcription) | 609 | 45 | Speech recognition, vocabulary, names and corrections |
+| [vision](../tests/vision) | 1,712 | 104 | Screen text, image boundaries, visible targets and coordinates |
+| [voice](../tests/voice) | 560 | 55 | Audio processing, activation and listening |
+| [wordwait](../tests/wordwait) | 50 | 3 | Lines that wait for words |
+| [world](../tests/world) | 1,192 | 55 | Learned skills, their storage and replay |
 
 ## Task benchmark
 
@@ -77,13 +84,13 @@ also give `follow`, a second request said after the first ends and checked from 
 
 ## macOS client
 
-[clients/macos/Tests](../clients/macos/Tests) contains 400 Swift Testing declarations in 62 files.
+[clients/macos/Tests](../clients/macos/Tests) contains 652 Swift Testing declarations in 102 files.
 Some have multiple arguments. Their count is separate from pytest cases.
 
 | Target | Declarations | Coverage |
 |---|---:|---|
-| AirflowCoreTests | 37 | Core state and service coordination |
-| AirflowProtocolTests | 18 | Wire format and decoding |
-| AirflowSetupTests | 79 | Installation and setup |
-| AirflowTests | 21 | App integration, permissions and menu bar |
-| AirflowUITests | 245 | Onboarding, preferences, status and overlays |
+| AirflowCoreTests | 48 | Core state and service coordination |
+| AirflowProtocolTests | 46 | Wire format and decoding |
+| AirflowSetupTests | 85 | Installation and setup |
+| AirflowTests | 20 | App integration, permissions and menu bar |
+| AirflowUITests | 453 | Onboarding, preferences, status and overlays |

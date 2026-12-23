@@ -24,7 +24,7 @@ fix for the reported environment.
 | 8, 13 | `tests/safety/test_wordchoice.py`, `tests/planning/test_answerrequest.py`, `tests/actions/test_layoutkeys.py`, `tests/actions/test_keys.py` | Compare advice and action on each language of the game. Check that the title does not restrict the available words. |
 | 10 | `tests/planning/test_stalls.py`, `tests/planning/test_progress.py`, `tests/actions/test_chain.py` | Check delayed results, cosmetic changes, a rejected action and a repeated action. |
 | 11 | `tests/safety/test_interlock.py`, `tests/safety/test_keyrisk.py` | Backspace in a proven editable field differs from a destructive action. Check that direct execution shows no prompt. |
-| 12 | `tests/system/test_service.py`, `tests/protocol/test_wire.py` | Confirm a text response appears in the overlay without speech. |
+| 12 | `tests/system/test_service.py`, `tests/protocol/test_wire.py` | With spoken replies off, confirm a text response appears in the overlay and nothing is said. |
 
 ## Open
 
@@ -161,15 +161,12 @@ fix for the reported environment.
   text field with no selected rows. Other contexts retain their risk classification.
   Direct execution skips confirmation dialogs even when a shortcut can delete a selection.
 
-### 12. It answers out loud. It must never speak: answers go as text on the screen
+### 12. It answered out loud when the text on the screen was expected
 
-- **Seen:** Answers were read aloud.
-- **Requirement:** Airflow does not speak. Every answer, refusal or message to the user is text on
-  the screen (the overlay), and nothing else.
-- **Current behavior:** The speech path and the `speak_answers` setting have been removed. The wire
-  schema omits voice output (`runtime/wire.py`), `runtime/service.py` sends answers to
-  `desktop/overlay/client.py` and to the client event stream, and `runtime/server.py` forwards them
-  as `wire.Answer`. `desktop/overlay/protocol.py` defines `Answer` with a display duration.
+- **Seen:** Answers were read aloud on 18 December 2026, when the requirement was text only.
+- **Current behavior:** Superseded. Replies are written in the overlay and also spoken by default, on this
+  Mac (`runtime/speak.py`, `runtime/host/speech.py`, `data/fast.yaml: speech`). The saved `speak_replies`
+  choice turns the voice off and is read on each reply; the written answer stays.
 
 ### 13. "Recommend me a word" in Wordle does nothing, or says it cannot
 
