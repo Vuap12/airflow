@@ -1,0 +1,44 @@
+{
+ "tag": "models-v1",
+ "items": [
+  {
+   "id": "models/prefilter",
+   "kind": "archive",
+   "url": "https://github.com/galfrevn/airflow/releases/download/models-v1/prefilter-e05c398c.tar.xz",
+   "sha256": "e05c398cf5c4b0dcf7f149ba9a53dd396c49fbfa2990e8e0889b6d787bcc698e",
+   "bytes": 127276860,
+   "unpack_to": "models/prefilter",
+   "required": true,
+   "title": {
+    "es": "El prefiltro",
+    "en": "The prefilter"
+   }
+  },
+  {
+   "id": "models/selector",
+   "kind": "archive",
+   "url": "https://github.com/galfrevn/airflow/releases/download/models-v1/selector-083fd7cb.tar.xz",
+   "sha256": "083fd7cb05c2910df3c3a0aa73a4731c798cef26ce6f644c5e6dcd8902c09c6c",
+   "bytes": 475708928,
+   "unpack_to": "models/selector",
+   "required": true,
+   "title": {
+    "es": "El selector",
+    "en": "The selector"
+   }
+  },
+  {
+   "id": "models/stt",
+   "kind": "archive",
+   "url": "https://github.com/galfrevn/airflow/releases/download/models-v1/stt-25ae965e.tar.xz",
+   "sha256": "25ae965e759ffa7494dccb3a2ea32d5dd9ca2989d2a37414cb1bf30cb366287e",
+   "bytes": 674610848,
+   "unpack_to": "models/stt",
+   "required": true,
+   "title": {
+    "es": "El o\u00eddo (Parakeet)",
+    "en": "The ear (Parakeet)"
+   }
+  }
+ ]
+}
