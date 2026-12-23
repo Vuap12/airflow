@@ -16,9 +16,13 @@ The models are published already, in the `models-v1` release. When one changes, 
 with `python tools/packaging/publish_models.py --tag models-v2` and commit `data/models.release.json`.
 
 For each version: change `version` in `pyproject.toml`, merge it to `main`, then
-`git tag v0.3.0 && git push origin v0.3.0`. The workflow leaves a draft in GitHub Releases. Install
-its disk image, try it, and publish the draft. Publishing is what sends the update: until then no
-installed copy sees it.
+`git tag v0.3.0 && git push origin v0.3.0`. The workflow leaves a draft in GitHub Releases.
+
+1. Publish the draft with **Set as a pre-release** marked. The app of a draft cannot be tried: it
+   downloads its engine from the files of its release, and those of a draft are not public.
+2. Install its disk image and try it. No installed copy sees a pre-release.
+3. Edit the release, unmark **Set as a pre-release** and mark **Set as the latest release**. That is
+   what sends the update.
 
 A release is built by the GitHub Actions workflow `.github/workflows/release.yml` in `galfrevn/airflow`.
 It turns a clean checkout into the runtime archive, the core archive, `manifest.json`,
