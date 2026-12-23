@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import AirflowSetup
 import AirflowUI
@@ -82,4 +83,29 @@ import Testing
     #expect(Array(relaunch.arguments.suffix(2)) == ["42", "/Applications/Air flow.app"])
     #expect(!relaunch.arguments[1].contains("Air flow") && !relaunch.arguments[1].contains("42"))
     #expect(Relaunch(bundle: URL(filePath: "/usr/local/bin/airflow"), processIdentifier: 42) == nil)
+}
+
+/// The question itself is replaced, so nothing is asked on this Mac; the answer arrives as macOS sends it.
+@Test @MainActor func theAnswerToTheMicrophoneQuestionCanArriveOnAnotherThread() async throws {
+    let method = try #require(class_getClassMethod(
+        AVCaptureDevice.self, NSSelectorFromString("requestAccessForMediaType:completionHandler:")))
+    let answered = AsyncStream<Void>.makeStream()
+    let answerLater: @convention(block) (AnyObject, NSString, @escaping @convention(block) (Bool) -> Void) -> Void = {
+        _, _, answer in
+        let reply = UncheckedReply(answer: answer)
+        DispatchQueue.global().async {
+            reply.answer(true)
+            answered.continuation.finish()
+        }
+    }
+    let original = method_setImplementation(method, imp_implementationWithBlock(answerLater))
+    defer { method_setImplementation(method, original) }
+
+    SystemAccess(openSettings: { _ in }, readMicrophone: { .notAsked }).requestMicrophone()
+
+    for await _ in answered.stream {}
+}
+
+private struct UncheckedReply: @unchecked Sendable {
+    let answer: (Bool) -> Void
 }

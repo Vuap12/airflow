@@ -21,7 +21,8 @@ private let accessibilityPromptKey = "AXTrustedCheckOptionPrompt"
 struct SystemAccess: Access {
     let openSettings: (URL) -> Void
     var askForScreenRecording: () -> Bool = CGRequestScreenCaptureAccess
-    var microphoneState: MicrophoneState { Self.state(of: AVCaptureDevice.authorizationStatus(for: .audio)) }
+    var readMicrophone: () -> MicrophoneState = { Self.state(of: AVCaptureDevice.authorizationStatus(for: .audio)) }
+    var microphoneState: MicrophoneState { readMicrophone() }
     var accessibility: Bool { AXIsProcessTrusted() }
     var inputMonitoring: Bool { CGPreflightListenEventAccess() }
     var screenRecording: Bool { CGPreflightScreenCaptureAccess() }
@@ -29,7 +30,8 @@ struct SystemAccess: Access {
     func requestMicrophone() {
         switch microphoneAction(for: microphoneState) {
         case .askSystem:
-            AVCaptureDevice.requestAccess(for: .audio) { _ in }
+            // macOS answers on a thread of its own, so the answer cannot belong to the main actor.
+            AVCaptureDevice.requestAccess(for: .audio) { @Sendable _ in }
         case .openSettings:
             openPane("Microphone")
         case .nothing:
