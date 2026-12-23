@@ -266,7 +266,11 @@ kept, because the signing team and the bundle identifier are the same.
 - `appcast.py` signs the finished image and refuses to write the list when the private key is not the
   pair of `update-key.pub`: with the wrong one, every installed copy would refuse the update.
 - A version with a suffix, such as `0.3.0-rc.1`, is drafted as a pre-release and reaches nobody by
-  itself.
+  itself. A copy installed by hand from it does take the final version.
+- The update key protects the app. What the app downloads for its engine is checked against the
+  `manifest.json` of its release, so whoever can change the files of a published release can change
+  the engine. Turn on **Settings > General > Releases > Enable release immutability** in the
+  repository: a published release can then not be changed.
 - To take a version back, publish a newer one. Deleting a release only stops copies that have not
   updated yet, and never delete the release of a version still in use: its app reads its files from it.
 - Changing the update key needs a release signed with the old one first. The private key is in the
@@ -297,7 +301,8 @@ folder holds no model archive at all. Model licenses and attribution are recorde
 
 `--dry-run` still packs and hashes the models and runs `gh release view <tag>` to decide whether
 the release already exists. It prints the planned `gh release create <tag> --prerelease` command
-only when the release is missing, then one `gh release upload <tag> <archive>` per archive; it
+with every archive when the release is missing, or one `gh release upload <tag> <archive>` per
+archive when it exists, which an immutable release refuses: use a new tag then. It
 does not run `gh repo view`, create or upload, and leaves `data/models.release.json` unchanged.
 
 Before packaging, the `preflight` job requires `data/models.lock.json` to include `selector`,
